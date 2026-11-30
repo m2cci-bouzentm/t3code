@@ -457,6 +457,7 @@ export function ThreadBoard(props: {
 }) {
   const [draggedThread, setDraggedThread] = useState<ThreadBoardThread | null>(null);
   const [dropTarget, setDropTarget] = useState<BoardDropTarget | null>(null);
+  const gt = useGT();
 
   const { now, filters } = props;
   const boardOptions = { now, status: resolveSidebarThreadStatus };
