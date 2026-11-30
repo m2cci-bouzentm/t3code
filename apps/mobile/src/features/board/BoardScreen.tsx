@@ -22,13 +22,14 @@ import { useAtomValue } from "@effect/atom-react";
 import type { MenuAction } from "@react-native-menu/menu";
 import { msg, useGT, useMessages } from "gt-react-native";
 import { useState } from "react";
-import { ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Chip } from "../../components/ui/Chip";
 import * as Dialog from "../../components/ui/Dialog";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { Menu } from "../../components/ui/Menu";
+import { AppText as Text } from "../../components/ui/AppText";
 import { ScreenScrollView } from "../../components/ui/ScreenScrollView";
 import type { MessageResolver } from "../../i18n/messages";
 import { scopedProjectKey, scopedThreadKey } from "../../lib/scopedEntities";
@@ -57,6 +58,9 @@ import {
 import { resolveNewThreadDefaults } from "../threads/newThreadDefaults";
 import { ThreadCard } from "../threads/ThreadCard";
 import { useThreadListNow } from "../threads/use-thread-list-now";
+
+/** Cards the column renders before "Show more", and how many each press adds. */
+const BOARD_PAGE_SIZE = 25;
 
 const COLUMN_LABELS: Record<ThreadBoardColumn, string> = {
   backlog: msg("Backlog", { $context: "board column, tickets not started" }),
@@ -167,6 +171,7 @@ function cardActions(input: {
 
 export function BoardScreen() {
   const [selectedColumn, setSelectedColumn] = useState<ThreadBoardColumn>("active");
+  const [visibleCount, setVisibleCount] = useState(BOARD_PAGE_SIZE);
   const [projectKey, setProjectKey] = useState<string | null>(null);
 
   const m = useMessages();
@@ -349,6 +354,13 @@ export function BoardScreen() {
     }
   };
 
+  const selectColumn = (column: ThreadBoardColumn) => {
+    setSelectedColumn(column);
+    setVisibleCount(BOARD_PAGE_SIZE);
+  };
+
+  const showMoreCards = () => setVisibleCount((current) => current + BOARD_PAGE_SIZE);
+
   const promptNewTicket = (project: EnvironmentProject) =>
     Dialog.prompt({
       title: m(msg("New ticket in {project}", { project: project.title })),
@@ -386,7 +398,7 @@ export function BoardScreen() {
             key={column}
             label={`${m(COLUMN_LABELS[column])} ${columns[column].length}`}
             selected={column === selectedColumn}
-            onPress={() => setSelectedColumn(column)}
+            onPress={() => selectColumn(column)}
           />
         ))}
       </ScrollView>
@@ -428,7 +440,7 @@ export function BoardScreen() {
           }
         />
       ) : (
-        cards.map((thread, position) => (
+        cards.slice(0, visibleCount).map((thread, position) => (
           <BoardCard
             key={scopedThreadKey(thread.environmentId, thread.id)}
             thread={thread}
@@ -448,6 +460,17 @@ export function BoardScreen() {
           />
         ))
       )}
+      {cards.length > visibleCount ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={showMoreCards}
+          className="mx-4 mt-1 items-center rounded-lg border border-dashed border-border py-2.5 active:opacity-60"
+        >
+          <Text className="font-t3-medium text-xs text-foreground-muted">
+            {gt("Show more ({count} hidden)", { count: cards.length - visibleCount })}
+          </Text>
+        </Pressable>
+      ) : null}
     </ScreenScrollView>
   );
 }

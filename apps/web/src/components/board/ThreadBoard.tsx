@@ -89,6 +89,13 @@ interface QuickProject {
 
 const ALL_PROJECTS = "";
 
+/** Cards a column renders before "Show more", and how many each press adds. */
+const BOARD_PAGE_SIZE = 25;
+
+const INITIAL_CARD_LIMITS = Object.fromEntries(
+  THREAD_BOARD_COLUMNS.map((column) => [column, BOARD_PAGE_SIZE]),
+) as Record<ThreadBoardColumn, number>;
+
 export const DEFAULT_BOARD_FILTERS: BoardFilters = {
   projectKey: ALL_PROJECTS,
   quickProjectKeys: [],
@@ -457,9 +464,13 @@ export function ThreadBoard(props: {
 }) {
   const [draggedThread, setDraggedThread] = useState<ThreadBoardThread | null>(null);
   const [dropTarget, setDropTarget] = useState<BoardDropTarget | null>(null);
+  const [cardLimits, setCardLimits] = useState(INITIAL_CARD_LIMITS);
   const gt = useGT();
 
   const { now, filters } = props;
+
+  const showMoreCards = (column: ThreadBoardColumn) =>
+    setCardLimits((current) => ({ ...current, [column]: current[column] + BOARD_PAGE_SIZE }));
   const boardOptions = { now, status: resolveSidebarThreadStatus };
   const projectByMemberKey = indexBoardProjects(props.allProjects);
   const scopedProject = props.projects.find((project) => project.projectKey === filters.projectKey);
@@ -607,6 +618,8 @@ export function ThreadBoard(props: {
       <div className="flex min-h-0 flex-1 gap-3 overflow-x-auto p-4">
         {THREAD_BOARD_COLUMNS.map((column) => {
           const threads = columns[column];
+          const shownThreads = threads.slice(0, cardLimits[column]);
+          const hiddenCount = threads.length - shownThreads.length;
           const collapsed = column === "archived" && !filters.archivedOpen;
           const ticketStage = ticketStageOfColumn(column);
           const dropLineIndex =
@@ -660,7 +673,7 @@ export function ThreadBoard(props: {
                       <T>No threads</T>
                     </p>
                   ) : null}
-                  {threads.map((thread, cardIndex) => (
+                  {shownThreads.map((thread, cardIndex) => (
                     <Fragment
                       key={scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id))}
                     >
@@ -685,6 +698,16 @@ export function ThreadBoard(props: {
                   ))}
                   {threads.length > 0 && dropLineIndex === threads.length ? (
                     <BoardDropLine />
+                  ) : null}
+                  {hiddenCount > 0 ? (
+                    <Button
+                      size="xs"
+                      variant="ghost"
+                      className="shrink-0"
+                      onClick={() => showMoreCards(column)}
+                    >
+                      {gt("Show more ({count} hidden)", { count: hiddenCount })}
+                    </Button>
                   ) : null}
                 </div>
               )}

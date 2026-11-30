@@ -343,4 +343,21 @@ describe("ThreadBoard", () => {
     await userEvent.click(screen.getByRole("button", { name: "Clear filters" }));
     expect(cards(screen)).toHaveLength(7);
   });
+
+  it("shows 25 cards of a long column and 25 more on each Show more", async () => {
+    const settled = Array.from({ length: 30 }, (_, index) =>
+      makeThread({
+        id: `settled-${index}` as never,
+        title: `Settled thread ${index}`,
+        settledOverride: "settled",
+      }),
+    );
+    const { board } = renderBoard({ threads: settled });
+    await using screen = await render(board, { router: false });
+
+    expect(cards(screen)).toHaveLength(25);
+    await userEvent.click(screen.getByRole("button", { name: "Show more (5 hidden)" }));
+    expect(cards(screen)).toHaveLength(30);
+    expect(screen.getByRole("button", { name: /Show more/ }).elements()).toHaveLength(0);
+  });
 });
