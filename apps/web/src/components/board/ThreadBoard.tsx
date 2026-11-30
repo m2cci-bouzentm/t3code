@@ -19,7 +19,7 @@ import {
   projectColorsByEnvironment,
   resolveThreadProjectColor,
 } from "@t3tools/client-runtime/state/project-colors";
-import { useGT } from "gt-react";
+import { T, useGT, Var } from "gt-react";
 import { projectColorBarClassName } from "../../projectIconColors";
 import { useServerConfigs } from "../../state/entities";
 import { useUiStateStore } from "../../uiStateStore";
@@ -196,7 +196,7 @@ function BoardSnoozeMenu(props: {
     <MenuSub>
       <MenuSubTrigger>
         <ClockIcon />
-        Snooze
+        <T>Snooze</T>
       </MenuSubTrigger>
       <MenuSubPopup>
         {presets.map((preset) => (
@@ -206,7 +206,9 @@ function BoardSnoozeMenu(props: {
           </MenuItem>
         ))}
         {presets.length > 0 ? <MenuSeparator /> : null}
-        <MenuItem onClick={() => props.onSnooze(thread, presets, null)}>Custom…</MenuItem>
+        <MenuItem onClick={() => props.onSnooze(thread, presets, null)}>
+          <T>Custom…</T>
+        </MenuItem>
       </MenuSubPopup>
     </MenuSub>
   );
@@ -273,7 +275,7 @@ function ThreadBoardCard(props: {
       onDragOver={props.onDragOver}
       onDragEnd={props.onDragEnd}
       className={cn(
-        "relative flex cursor-grab flex-col gap-1.5 overflow-hidden rounded-md border bg-card p-2.5 text-sm shadow-xs active:cursor-grabbing",
+        "relative flex shrink-0 cursor-grab flex-col gap-1.5 overflow-hidden rounded-md border bg-card p-2.5 text-sm shadow-xs active:cursor-grabbing",
         projectColor !== null &&
           cn(
             "ps-3.5 before:pointer-events-none before:absolute before:inset-y-1.5 before:left-1 before:w-[3px] before:rounded-full before:content-['']",
@@ -294,7 +296,11 @@ function ThreadBoardCard(props: {
         <Menu>
           <MenuTrigger
             render={
-              <Button size="icon-xs" variant="ghost" aria-label={`Actions for ${thread.title}`} />
+              <Button
+                size="icon-xs"
+                variant="ghost"
+                aria-label={gt("Actions for {title}", { title: thread.title })}
+              />
             }
             className="shrink-0"
           >
@@ -303,7 +309,9 @@ function ThreadBoardCard(props: {
           <MenuPopup align="end">
             {moveTargets.map((target) => (
               <MenuItem key={target} onClick={() => props.onMove(thread, target, [])}>
-                Move to {THREAD_BOARD_COLUMN_LABELS[target]}
+                <T>
+                  Move to <Var>{THREAD_BOARD_COLUMN_LABELS[target]}</Var>
+                </T>
               </MenuItem>
             ))}
             {canSnoozeThread ? (
@@ -341,8 +349,10 @@ function ThreadBoardCard(props: {
         {column === "snoozed" && thread.snoozedUntil !== null ? (
           <span className="ms-auto flex shrink-0 items-center gap-1 text-info-foreground">
             <AlarmClockIcon className="size-3" />
-            {snoozeWakeLabel(thread.snoozedUntil, { now: props.now })}, until{" "}
-            {props.formatWakeTime(thread.snoozedUntil)}
+            <T>
+              <Var>{snoozeWakeLabel(thread.snoozedUntil, { now: props.now })}</Var>, until{" "}
+              <Var>{props.formatWakeTime(thread.snoozedUntil)}</Var>
+            </T>
           </span>
         ) : (
           <span className="ms-auto shrink-0">{formatRelativeTimeLabel(thread.updatedAt)}</span>
@@ -360,6 +370,7 @@ function NewTicketForm(props: {
   filteredProject: BoardProject | undefined;
   onCreate: (project: BoardProject, title: string, stage: ThreadTicketStage) => Promise<void>;
 }) {
+  const gt = useGT();
   const [title, setTitle] = useState("");
   const [pickedProjectKey, setPickedProjectKey] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -392,14 +403,14 @@ function NewTicketForm(props: {
           value={title}
           disabled={props.projects.length === 0}
           onChange={(event) => setTitle(event.target.value)}
-          placeholder="New ticket"
-          aria-label={`New ${stageLabel} ticket`}
+          placeholder={gt("New ticket")}
+          aria-label={gt("New {stage} ticket", { stage: stageLabel })}
         />
         <Button
           type="submit"
           size="icon-sm"
           variant="outline"
-          aria-label={`Add ${stageLabel} ticket`}
+          aria-label={gt("Add {stage} ticket", { stage: stageLabel })}
           disabled={cannotSubmit}
         >
           <PlusIcon />
@@ -409,7 +420,7 @@ function NewTicketForm(props: {
         <select
           value={pickedProject.projectKey}
           onChange={(event) => setPickedProjectKey(event.target.value)}
-          aria-label="Project for the new ticket"
+          aria-label={gt("Project for the new ticket")}
           className="h-7 rounded-md border bg-background px-1.5 text-xs"
         >
           {props.projects.map((project) => (
@@ -547,10 +558,10 @@ export function ThreadBoard(props: {
               quickProjectKeys: [],
             })
           }
-          aria-label="Project"
+          aria-label={gt("Project", { $context: "board filter, the project the board shows" })}
           className="h-7 max-w-64 shrink-0 rounded-md border bg-background px-1.5 text-sm"
         >
-          <option value={ALL_PROJECTS}>All projects</option>
+          <option value={ALL_PROJECTS}>{gt("All projects")}</option>
           {props.projects.map((project) => (
             <option key={project.projectKey} value={project.projectKey}>
               {project.displayName}
@@ -560,7 +571,7 @@ export function ThreadBoard(props: {
         {quickProjects.length > 1 ? (
           <div
             role="group"
-            aria-label="Quick project filter"
+            aria-label={gt("Quick project filter")}
             className="flex min-w-0 items-center gap-1 overflow-x-auto"
           >
             {quickProjects.map(({ project, threadCount }) => (
@@ -588,7 +599,7 @@ export function ThreadBoard(props: {
               props.onFiltersChange({ ...filters, projectKey: ALL_PROJECTS, quickProjectKeys: [] })
             }
           >
-            Clear filters
+            <T>Clear filters</T>
           </Button>
         ) : null}
       </div>
@@ -620,7 +631,9 @@ export function ThreadBoard(props: {
                   <Button
                     size="icon-xs"
                     variant="ghost"
-                    aria-label={filters.archivedOpen ? "Collapse Archived" : "Expand Archived"}
+                    aria-label={
+                      filters.archivedOpen ? gt("Collapse Archived") : gt("Expand Archived")
+                    }
                     onClick={() =>
                       props.onFiltersChange({ ...filters, archivedOpen: !filters.archivedOpen })
                     }
@@ -642,7 +655,9 @@ export function ThreadBoard(props: {
               {collapsed ? null : (
                 <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
                   {threads.length === 0 ? (
-                    <p className="px-1 py-2 text-xs text-muted-foreground">No threads</p>
+                    <p className="px-1 py-2 text-xs text-muted-foreground">
+                      <T>No threads</T>
+                    </p>
                   ) : null}
                   {threads.map((thread, cardIndex) => (
                     <Fragment
