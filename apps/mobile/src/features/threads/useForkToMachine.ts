@@ -18,14 +18,19 @@ import {
   ThreadId,
   type EnvironmentId,
   type RunId,
+  type ServerConfig,
   type SidebarProjectGroupingMode,
 } from "@t3tools/contracts";
+import { availableScratchWorkspaceRoot } from "@t3tools/client-runtime/operations/projects";
 import { useGT, useMessages } from "gt-react-native";
 
 import * as Dialog from "../../components/ui/Dialog";
 import { m } from "../../i18n/messages";
 import { uuidv4 } from "../../lib/uuid";
-import { useProjects } from "../../state/entities";
+import { useProjects, useServerConfigs } from "../../state/entities";
+import { projectEnvironment } from "../../state/projects";
+import type { ConnectedEnvironmentSummary } from "../../state/remote-runtime-types";
+import { useRemoteConnectionStatus } from "../../state/use-remote-environment-registry";
 import { useEnvironments } from "../../state/environments";
 import { orchestrationEnvironment } from "../../state/orchestration";
 import { environmentThreadShells, threadEnvironment } from "../../state/threads";
@@ -36,21 +41,19 @@ import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspace
 import { resolveNewThreadDefaults } from "./newThreadDefaults";
 import { waitForThreadShell } from "./threadForkNavigation";
 
+/** A machine other than the thread's. Without a copy of the project, a fork has no project. */
 export interface ForkMachine {
-  readonly project: EnvironmentProject;
+  readonly environmentId: EnvironmentId;
+  readonly project: EnvironmentProject | null;
   readonly label: string;
 }
 
-/**
- * The other machines that have the thread's project, one project each: the project as the
- * thread lists group it across machines.
- */
-function forkMachines(input: {
+/** The copies of the thread's project on every machine, as the thread lists group projects. */
+function projectCopies(input: {
   readonly thread: EnvironmentThreadShell;
   readonly projects: ReadonlyArray<EnvironmentProject>;
   readonly projectGroupingMode: SidebarProjectGroupingMode;
-  readonly labels: ReadonlyMap<EnvironmentId, string>;
-}): ForkMachine[] {
+}): ReadonlyArray<EnvironmentProject> {
   const { thread } = input;
   const scope = buildHomeProjectScopes(
     {
@@ -65,14 +68,33 @@ function forkMachines(input: {
     ),
   );
   if (scope === undefined) return [];
-  const machines = new Map<EnvironmentId, ForkMachine>();
-  for (const project of scope.projects) {
-    const label = input.labels.get(project.environmentId);
-    const isOtherMachine = project.environmentId !== thread.environmentId;
-    if (!isOtherMachine || label === undefined || machines.has(project.environmentId)) continue;
-    machines.set(project.environmentId, { project, label });
-  }
-  return [...machines.values()];
+  return scope.projects;
+}
+
+/**
+ * Every other connected machine, like the web's fork menu: with its copy of the thread's project,
+ * or with no project when it can make its "No project" folder.
+ */
+function forkMachines(input: {
+  readonly thread: EnvironmentThreadShell;
+  readonly copies: ReadonlyArray<EnvironmentProject>;
+  readonly environments: ReadonlyArray<ConnectedEnvironmentSummary>;
+  readonly serverConfigs: ReadonlyMap<EnvironmentId, ServerConfig>;
+}): ForkMachine[] {
+  return input.environments
+    .filter((environment) => environment.environmentId !== input.thread.environmentId)
+    .map((environment) => ({
+      environmentId: environment.environmentId,
+      label: environment.environmentLabel,
+      project:
+        input.copies.find((copy) => copy.environmentId === environment.environmentId) ?? null,
+      scratchRoot: availableScratchWorkspaceRoot(
+        environment.connectionState,
+        input.serverConfigs.get(environment.environmentId),
+      ),
+    }))
+    .filter((machine) => machine.project !== null || machine.scratchRoot !== null)
+    .map(({ environmentId, label, project }) => ({ environmentId, label, project }));
 }
 
 /**
@@ -95,18 +117,33 @@ export function useForkToMachine(source: {
     reportFailure: false,
   });
   const createThread = useAtomCommand(threadEnvironment.create, { reportFailure: false });
+  const openScratch = useAtomCommand(projectEnvironment.openScratch, { reportFailure: false });
+  const { connectedEnvironments } = useRemoteConnectionStatus();
+  const serverConfigs = useServerConfigs();
   const selectDetail = useSelectWorkspaceDetail();
 
-  const labels = new Map(environments.map((entry) => [entry.environmentId, entry.label]));
+  const copies =
+    thread === null
+      ? []
+      : projectCopies({ thread, projects, projectGroupingMode: options.projectGroupingMode });
   const machines =
     thread === null
       ? []
-      : forkMachines({
-          thread,
-          projects,
-          projectGroupingMode: options.projectGroupingMode,
-          labels,
-        });
+      : forkMachines({ thread, copies, environments: connectedEnvironments, serverConfigs });
+
+  const openScratchProject = async (machine: ForkMachine): Promise<EnvironmentProject | null> => {
+    const opened = await openScratch({ environmentId: machine.environmentId, input: {} });
+    if (opened._tag === "Success") return opened.value;
+    if (isAtomCommandInterrupted(opened)) return null;
+    Dialog.alert(
+      gt("Fork not created"),
+      errorDisplayMessage(squashAtomCommandFailure(opened), messages) ??
+        gt("The folder for threads without a project could not be created on {machine}.", {
+          machine: machine.label,
+        }),
+    );
+    return null;
+  };
 
   const fork = async (machine: ForkMachine, runId: RunId, title: string): Promise<void> => {
     const transcript = await loadTranscript({
@@ -122,7 +159,9 @@ export function useForkToMachine(source: {
       );
       return;
     }
-    const defaults = resolveNewThreadDefaults(machine.project);
+    const project = machine.project ?? (await openScratchProject(machine));
+    if (project === null) return;
+    const defaults = resolveNewThreadDefaults(project);
     if (defaults === null) {
       Dialog.alert(
         gt("Fork not created"),
@@ -132,10 +171,10 @@ export function useForkToMachine(source: {
     }
     const targetThreadId = ThreadId.make(uuidv4());
     const created = await createThread({
-      environmentId: machine.project.environmentId,
+      environmentId: project.environmentId,
       input: {
         threadId: targetThreadId,
-        projectId: machine.project.id,
+        projectId: project.id,
         title,
         modelSelection: defaults.modelSelection,
         runtimeMode: defaults.runtimeMode,
@@ -156,7 +195,7 @@ export function useForkToMachine(source: {
       );
       return;
     }
-    const targetRef = scopeThreadRef(machine.project.environmentId, targetThreadId);
+    const targetRef = scopeThreadRef(project.environmentId, targetThreadId);
     const targetThreadReady = await waitForThreadShell(targetRef);
     if (!targetThreadReady) {
       Dialog.alert(

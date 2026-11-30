@@ -460,6 +460,9 @@ function UserMessageCopyButton(props: {
   );
 }
 
+/** The fork menu's item that forks on the thread's own machine. */
+const FORK_HERE_ACTION = "fork-here";
+
 function AssistantForkButton(props: {
   readonly environmentId: EnvironmentId;
   readonly iconColor: ColorValue;
@@ -489,9 +492,52 @@ function AssistantForkButton(props: {
 
   if (!canFork || runId === null) return null;
 
+  const forkHere = () => {
+    const targetThreadId = ThreadId.make(uuidv4());
+    setBusy(true);
+    void Haptics.selectionAsync();
+    void forkFromRun({
+      environmentId: props.environmentId,
+      input: {
+        sourceThreadId: props.projectedItem.sourceThreadId,
+        targetThreadId,
+        runId,
+        title: `${props.sourceTitle} fork`,
+        creationSource: "mobile",
+      },
+    })
+      .then(async (result) => {
+        if (isAtomCommandInterrupted(result)) return;
+        if (result._tag !== "Success") {
+          Dialog.alert(
+            gt("Could not confirm fork"),
+            gt("Reconnect and check the thread list before trying again."),
+          );
+          return;
+        }
+        const targetThreadReady = await waitForThreadShell(
+          scopeThreadRef(props.environmentId, targetThreadId),
+        );
+        if (!targetThreadReady) {
+          Dialog.alert(
+            gt("Fork created"),
+            gt(
+              "Its thread data did not reach this client. Reconnect and try opening it from the thread list.",
+            ),
+          );
+          return;
+        }
+        selectDetail({
+          name: "Thread",
+          params: { environmentId: props.environmentId, threadId: targetThreadId },
+        });
+      })
+      .finally(() => setBusy(false));
+  };
+
   const forkOnMachine = (environmentId: string) => {
     const machine = machineFork.machines.find(
-      (candidate) => candidate.project.environmentId === environmentId,
+      (candidate) => candidate.environmentId === environmentId,
     );
     if (machine === undefined) return;
     setBusy(true);
@@ -506,48 +552,7 @@ function AssistantForkButton(props: {
       accessibilityRole="button"
       accessibilityLabel={gt("Fork from this response")}
       disabled={busy}
-      onPress={() => {
-        const targetThreadId = ThreadId.make(uuidv4());
-        setBusy(true);
-        void Haptics.selectionAsync();
-        void forkFromRun({
-          environmentId: props.environmentId,
-          input: {
-            sourceThreadId: props.projectedItem.sourceThreadId,
-            targetThreadId,
-            runId,
-            title: `${props.sourceTitle} fork`,
-            creationSource: "mobile",
-          },
-        })
-          .then(async (result) => {
-            if (isAtomCommandInterrupted(result)) return;
-            if (result._tag !== "Success") {
-              Dialog.alert(
-                gt("Could not confirm fork"),
-                gt("Reconnect and check the thread list before trying again."),
-              );
-              return;
-            }
-            const targetThreadReady = await waitForThreadShell(
-              scopeThreadRef(props.environmentId, targetThreadId),
-            );
-            if (!targetThreadReady) {
-              Dialog.alert(
-                gt("Fork created"),
-                gt(
-                  "Its thread data did not reach this client. Reconnect and try opening it from the thread list.",
-                ),
-              );
-              return;
-            }
-            selectDetail({
-              name: "Thread",
-              params: { environmentId: props.environmentId, threadId: targetThreadId },
-            });
-          })
-          .finally(() => setBusy(false));
-      }}
+      onPress={machineFork.machines.length === 0 ? forkHere : undefined}
       className="h-7 w-7 items-center justify-center disabled:opacity-40"
       style={
         Platform.OS === "android"
@@ -567,15 +572,25 @@ function AssistantForkButton(props: {
       )}
     </Pressable>
   );
+  const handleForkAction = ({ nativeEvent }: { nativeEvent: { event: string } }) => {
+    if (nativeEvent.event === FORK_HERE_ACTION) {
+      forkHere();
+      return;
+    }
+    forkOnMachine(nativeEvent.event);
+  };
+
   if (machineFork.machines.length === 0) return button;
   return (
     <Menu
-      actions={machineFork.machines.map((machine) => ({
-        id: String(machine.project.environmentId),
-        title: gt("Fork on {machine}", { machine: machine.label }),
-      }))}
-      onPressAction={({ nativeEvent }) => forkOnMachine(nativeEvent.event)}
-      shouldOpenOnLongPress
+      actions={[
+        { id: FORK_HERE_ACTION, title: gt("Fork on this machine") },
+        ...machineFork.machines.map((machine) => ({
+          id: String(machine.environmentId),
+          title: gt("Fork on {machine}", { machine: machine.label }),
+        })),
+      ]}
+      onPressAction={handleForkAction}
     >
       {button}
     </Menu>
