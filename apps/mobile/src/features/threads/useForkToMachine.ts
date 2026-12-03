@@ -136,11 +136,9 @@ export function useForkToMachine(source: {
     if (opened._tag === "Success") return opened.value;
     if (isAtomCommandInterrupted(opened)) return null;
     Dialog.alert(
-      gt("Fork not created"),
+      gt`Fork not created`,
       errorDisplayMessage(squashAtomCommandFailure(opened), messages) ??
-        gt("The folder for threads without a project could not be created on {machine}.", {
-          machine: machine.label,
-        }),
+        gt`The folder for threads without a project could not be created on ${{ machine: machine.label }}.`,
     );
     return null;
   };
@@ -153,9 +151,9 @@ export function useForkToMachine(source: {
     if (transcript._tag === "Failure") {
       if (isAtomCommandInterrupted(transcript)) return;
       Dialog.alert(
-        gt("Fork not created"),
+        gt`Fork not created`,
         errorDisplayMessage(squashAtomCommandFailure(transcript), messages) ??
-          gt("This thread could not be read for the fork."),
+          gt`This thread could not be read for the fork.`,
       );
       return;
     }
@@ -164,8 +162,8 @@ export function useForkToMachine(source: {
     const defaults = resolveNewThreadDefaults(project);
     if (defaults === null) {
       Dialog.alert(
-        gt("Fork not created"),
-        gt("No model is available for the fork on {machine}.", { machine: machine.label }),
+        gt`Fork not created`,
+        gt`No model is available for the fork on ${{ machine: machine.label }}.`,
       );
       return;
     }
@@ -189,9 +187,9 @@ export function useForkToMachine(source: {
     if (created._tag === "Failure") {
       if (isAtomCommandInterrupted(created)) return;
       Dialog.alert(
-        gt("Fork not created"),
+        gt`Fork not created`,
         errorDisplayMessage(squashAtomCommandFailure(created), messages) ??
-          gt("The fork on {machine} failed.", { machine: machine.label }),
+          gt`The fork on ${{ machine: machine.label }} failed.`,
       );
       return;
     }
@@ -199,10 +197,8 @@ export function useForkToMachine(source: {
     const targetThreadReady = await waitForThreadShell(targetRef);
     if (!targetThreadReady) {
       Dialog.alert(
-        gt("Fork created"),
-        gt(
-          "Its thread data did not reach this client. Reconnect and try opening it from the thread list.",
-        ),
+        gt`Fork created`,
+        gt`Its thread data did not reach this client. Reconnect and try opening it from the thread list.`,
       );
       return;
     }

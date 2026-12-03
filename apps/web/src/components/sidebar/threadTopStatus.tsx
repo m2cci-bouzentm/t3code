@@ -7,6 +7,7 @@ import {
   CircleDotDashedIcon,
   MessageCircleQuestionIcon,
   ShieldQuestionIcon,
+  UnplugIcon,
   UserRoundIcon,
 } from "lucide-react";
 
@@ -14,6 +15,7 @@ import { cn } from "~/lib/utils";
 import type { SidebarThreadStatus } from "../Sidebar.logic";
 
 const TOP_STATUS_ICONS = {
+  connection: UnplugIcon,
   working: CircleDashedIcon,
   waiting: CircleDotDashedIcon,
   input: MessageCircleQuestionIcon,
@@ -44,58 +46,58 @@ export function resolveThreadTopStatus(
     ? {
         label:
           status === "preparing"
-            ? gt("Setting up")
+            ? gt`Setting up`
             : input.goalActive
-              ? gt("Goal", { $context: "thread status: working on a goal" })
-              : gt("Working", { $context: "thread status" }),
+              ? gt({ context: "thread status: working on a goal" })`Goal`
+              : gt({ context: "thread status" })`Working`,
         icon: "working" as const,
         className: "text-info-foreground",
       }
     : status === "waiting"
       ? {
-          label: gt("Waiting", { $context: "thread status" }),
+          label: gt({ context: "thread status" })`Waiting`,
           icon: "waiting" as const,
           className: "text-muted-foreground",
         }
       : status === "approval"
         ? {
-            label: gt("Approval", { $context: "thread status: needs approval" }),
+            label: gt({ context: "thread status: needs approval" })`Approval`,
             icon: "approval" as const,
             className: "text-warning-foreground",
           }
         : status === "input"
           ? {
-              label: gt("Input", { $context: "thread status: needs user input" }),
+              label: gt({ context: "thread status: needs user input" })`Input`,
               icon: "input" as const,
               className: "text-indigo-600 dark:text-indigo-300",
             }
           : status === "request"
             ? {
-                label: gt("Request", { $context: "thread status: guest request" }),
+                label: gt({ context: "thread status: guest request" })`Request`,
                 icon: "request" as const,
                 className: "text-guest-foreground",
               }
             : status === "limited"
               ? {
-                  label: gt("Limited", { $context: "thread status: usage limited" }),
+                  label: gt({ context: "thread status: usage limited" })`Limited`,
                   icon: "failed" as const,
                   className: "text-warning-foreground",
                 }
               : status === "failed"
                 ? {
-                    label: gt("Failed", { $context: "thread status" }),
+                    label: gt({ context: "thread status" })`Failed`,
                     icon: "failed" as const,
                     className: "text-error-foreground",
                   }
                 : isWoke
                   ? {
-                      label: gt("Woke", { $context: "thread status: woke from snooze" }),
+                      label: gt({ context: "thread status: woke from snooze" })`Woke`,
                       icon: "woke" as const,
                       className: "text-warning-foreground",
                     }
                   : isUnread
                     ? {
-                        label: gt("Done", { $context: "thread status" }),
+                        label: gt({ context: "thread status" })`Done`,
                         icon: "done" as const,
                         className: "text-success-foreground",
                       }

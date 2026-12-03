@@ -20,7 +20,7 @@ import {
 } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
 import type { MenuAction } from "@react-native-menu/menu";
-import { msg, useGT, useMessages } from "gt-react-native";
+import { msg, useGT, useMessages, type Msg } from "gt-react-native";
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -62,14 +62,14 @@ import { useThreadListNow } from "../threads/use-thread-list-now";
 /** Cards the column renders before "Show more", and how many each press adds. */
 const BOARD_PAGE_SIZE = 25;
 
-const COLUMN_LABELS: Record<ThreadBoardColumn, string> = {
-  backlog: msg("Backlog", { $context: "board column, tickets not started" }),
-  ready: msg("Ready", { $context: "board column, tickets ready to start" }),
-  active: msg("Active", { $context: "board column, threads under way" }),
-  "needs-you": msg("Needs you", { $context: "board column, threads waiting on the user" }),
-  snoozed: msg("Snoozed", { $context: "board column" }),
-  settled: msg("Settled", { $context: "board column, finished threads" }),
-  archived: msg("Archived", { $context: "board column" }),
+const COLUMN_LABELS: Record<ThreadBoardColumn, string | Msg> = {
+  backlog: msg({ context: "board column, tickets not started" })`Backlog`,
+  ready: msg({ context: "board column, tickets ready to start" })`Ready`,
+  active: msg({ context: "board column, threads under way" })`Active`,
+  "needs-you": msg({ context: "board column, threads waiting on the user" })`Needs you`,
+  snoozed: msg({ context: "board column" })`Snoozed`,
+  settled: msg({ context: "board column, finished threads" })`Settled`,
+  archived: msg({ context: "board column" })`Archived`,
 };
 
 const MOVE_LABELS: Record<ThreadBoardColumn, string> = {
@@ -363,10 +363,10 @@ export function BoardScreen() {
 
   const promptNewTicket = (project: EnvironmentProject) =>
     Dialog.prompt({
-      title: m(msg("New ticket in {project}", { project: project.title })),
+      title: m(msg`New ticket in ${{ project: project.title }}`),
       placeholder: m(msg("What needs doing?")),
       initialValue: "",
-      confirmText: m(msg("Add", { $context: "verb, adds a ticket to the board" })),
+      confirmText: m(msg({ context: "verb, adds a ticket to the board" })`Add`),
       onConfirm: (title) => {
         const trimmed = title.trim();
         if (trimmed === "") return;
@@ -422,7 +422,7 @@ export function BoardScreen() {
         <View className="flex-1" />
         {scope !== undefined && isTicketColumn ? (
           <Chip
-            label={gt("New ticket")}
+            label={gt`New ticket`}
             icon="plus"
             size="small"
             onPress={() => promptNewTicket(scope.representative)}
@@ -432,11 +432,11 @@ export function BoardScreen() {
       {cards.length === 0 ? (
         <EmptyState
           variant="plain"
-          title={gt("No threads here")}
+          title={gt`No threads here`}
           detail={
             isTicketColumn && scope === undefined
-              ? gt("Pick a project to add a ticket.")
-              : gt("Long-press a card to move it.")
+              ? gt`Pick a project to add a ticket.`
+              : gt`Long-press a card to move it.`
           }
         />
       ) : (
@@ -467,7 +467,7 @@ export function BoardScreen() {
           className="mx-4 mt-1 items-center rounded-lg border border-dashed border-border py-2.5 active:opacity-60"
         >
           <Text className="font-t3-medium text-xs text-foreground-muted">
-            {gt("Show more ({count} hidden)", { count: cards.length - visibleCount })}
+            {gt`Show more (${{ count: cards.length - visibleCount }} hidden)`}
           </Text>
         </Pressable>
       ) : null}

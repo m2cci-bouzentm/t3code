@@ -42,19 +42,17 @@ export function ThreadListGroupingSection() {
   const sortOrder = useProjectSortOrder();
   return (
     <>
-      <SettingsSection title={gt("This device")}>
+      <SettingsSection title={gt`This device`}>
         <ListToggleRow
-          label={gt("Group by project")}
-          description={gt(
-            "Threads list shows each project with its threads, like the desktop sidebar",
-          )}
+          label={gt`Group by project`}
+          description={gt`Threads list shows each project with its threads, like the desktop sidebar`}
           value={grouped}
           onValueChange={(groupThreadsByProject) => {
             void savePreferences({ groupThreadsByProject });
           }}
         />
       </SettingsSection>
-      <SettingsSection title={gt("Sort projects")}>
+      <SettingsSection title={gt`Sort projects`}>
         {PROJECT_SORT_OPTIONS.map((option, index) => (
           <ListChoiceRow
             key={option.order}

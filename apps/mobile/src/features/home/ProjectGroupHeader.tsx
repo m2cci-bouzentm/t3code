@@ -42,7 +42,7 @@ export function ProjectGroupHeader(props: {
         />
       )}
       <Text className="min-w-0 flex-1 font-t3-medium text-base text-foreground" numberOfLines={1}>
-        {scope === null ? gt("No project") : scope.title}
+        {scope === null ? gt`No project` : scope.title}
       </Text>
       {props.collapsed ? (
         <Text className="text-sm text-foreground-muted">{props.count}</Text>

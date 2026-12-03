@@ -13,6 +13,7 @@ import { useServerConfigs } from "../../state/entities";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { Popover, PopoverPopup } from "../ui/popover";
+import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { toastManager } from "../ui/toast";
 
 export interface ProjectColorTarget {
@@ -52,7 +53,7 @@ export function ProjectColorPopover(props: {
       ),
     );
     if (results.some((result) => result._tag === "Failure")) {
-      toastManager.add({ type: "error", title: gt("Could not save the project color") });
+      toastManager.add({ type: "error", title: gt`Could not save the project color` });
     }
   };
 
@@ -72,20 +73,24 @@ export function ProjectColorPopover(props: {
       >
         {target === null ? null : (
           <div className="flex flex-col gap-2">
-            <div role="group" aria-label={gt("Project color")} className="grid grid-cols-6 gap-2">
+            <div role="group" aria-label={gt`Project color`} className="grid grid-cols-6 gap-2">
               {PROJECT_ICON_COLORS.map((entry) => (
-                <button
+                <SharedTooltipTrigger
                   key={entry.value}
-                  type="button"
-                  title={m(entry.label)}
-                  aria-label={m(entry.label)}
-                  aria-pressed={entry.value === current}
-                  onClick={() => void choose(target.group, entry.value)}
-                  className={cn(
-                    "size-6 cursor-pointer rounded-full outline-offset-2",
-                    entry.swatchClassName,
-                    entry.value === current && "outline-2 outline-foreground",
-                  )}
+                  render={
+                    <button
+                      type="button"
+                      aria-label={m(entry.label)}
+                      aria-pressed={entry.value === current}
+                      onClick={() => void choose(target.group, entry.value)}
+                      className={cn(
+                        "size-6 cursor-pointer rounded-full",
+                        entry.swatchClassName,
+                        entry.value === current && "ring-2 ring-inset ring-foreground",
+                      )}
+                    />
+                  }
+                  label={m(entry.label)}
                 />
               ))}
             </div>
@@ -94,7 +99,7 @@ export function ProjectColorPopover(props: {
               onClick={() => void choose(target.group, null)}
               className="flex cursor-pointer items-center gap-2 rounded-md px-1 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
             >
-              <span className="size-4 rounded-full border-[1.5px] border-dashed border-muted-foreground/60" />
+              <span className="size-4 rounded-full border-2 border-dashed border-muted-foreground/60" />
               <T>No color</T>
             </button>
           </div>

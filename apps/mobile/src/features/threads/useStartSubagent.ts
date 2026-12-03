@@ -36,8 +36,8 @@ export function useStartSubagent() {
       if (isAtomCommandInterrupted(result)) return false;
       const error = squashAtomCommandFailure(result);
       Dialog.alert(
-        gt("Subagent not started"),
-        errorDisplayMessage(error, m) ?? gt("Could not start the subagent."),
+        gt`Subagent not started`,
+        errorDisplayMessage(error, m) ?? gt`Could not start the subagent.`,
       );
       return false;
     }

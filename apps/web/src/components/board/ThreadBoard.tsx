@@ -306,7 +306,7 @@ function ThreadBoardCard(props: {
               <Button
                 size="icon-xs"
                 variant="ghost"
-                aria-label={gt("Actions for {title}", { title: thread.title })}
+                aria-label={gt`Actions for ${{ title: thread.title }}`}
               />
             }
             className="shrink-0"
@@ -410,14 +410,14 @@ function NewTicketForm(props: {
           value={title}
           disabled={props.projects.length === 0}
           onChange={(event) => setTitle(event.target.value)}
-          placeholder={gt("New ticket")}
-          aria-label={gt("New {stage} ticket", { stage: stageLabel })}
+          placeholder={gt`New ticket`}
+          aria-label={gt`New ${{ stage: stageLabel }} ticket`}
         />
         <Button
           type="submit"
           size="icon-sm"
           variant="outline"
-          aria-label={gt("Add {stage} ticket", { stage: stageLabel })}
+          aria-label={gt`Add ${{ stage: stageLabel }} ticket`}
           disabled={cannotSubmit}
         >
           <PlusIcon />
@@ -427,7 +427,7 @@ function NewTicketForm(props: {
         <select
           value={pickedProject.projectKey}
           onChange={(event) => setPickedProjectKey(event.target.value)}
-          aria-label={gt("Project for the new ticket")}
+          aria-label={gt`Project for the new ticket`}
           className="h-7 rounded-md border bg-background px-1.5 text-xs"
         >
           {props.projects.map((project) => (
@@ -570,10 +570,10 @@ export function ThreadBoard(props: {
               quickProjectKeys: [],
             })
           }
-          aria-label={gt("Project", { $context: "board filter, the project the board shows" })}
+          aria-label={gt({ context: "board filter, the project the board shows" })`Project`}
           className="h-7 max-w-64 shrink-0 rounded-md border bg-background px-1.5 text-sm"
         >
-          <option value={ALL_PROJECTS}>{gt("All projects")}</option>
+          <option value={ALL_PROJECTS}>{gt`All projects`}</option>
           {props.projects.map((project) => (
             <option key={project.projectKey} value={project.projectKey}>
               {project.displayName}
@@ -583,7 +583,7 @@ export function ThreadBoard(props: {
         {quickProjects.length > 1 ? (
           <div
             role="group"
-            aria-label={gt("Quick project filter")}
+            aria-label={gt`Quick project filter`}
             className="flex min-w-0 items-center gap-1 overflow-x-auto"
           >
             {quickProjects.map(({ project, threadCount }) => (
@@ -645,9 +645,7 @@ export function ThreadBoard(props: {
                   <Button
                     size="icon-xs"
                     variant="ghost"
-                    aria-label={
-                      filters.archivedOpen ? gt("Collapse Archived") : gt("Expand Archived")
-                    }
+                    aria-label={filters.archivedOpen ? gt`Collapse Archived` : gt`Expand Archived`}
                     onClick={() =>
                       props.onFiltersChange({ ...filters, archivedOpen: !filters.archivedOpen })
                     }
@@ -706,7 +704,7 @@ export function ThreadBoard(props: {
                       className="shrink-0"
                       onClick={() => showMoreCards(column)}
                     >
-                      {gt("Show more ({count} hidden)", { count: hiddenCount })}
+                      {gt`Show more (${{ count: hiddenCount }} hidden)`}
                     </Button>
                   ) : null}
                 </div>

@@ -1,6 +1,6 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { effectiveSnoozed } from "@t3tools/client-runtime/state/thread-settled";
-import { msg, useMessages } from "gt-react-native";
+import { msg, useMessages, type Msg } from "gt-react-native";
 import { Pressable, View } from "react-native";
 
 import { RelativeTime } from "../../components/RelativeTime";
@@ -19,7 +19,10 @@ import {
   type ThreadListV2Status,
 } from "./threadListV2";
 
-const STATUS_LABELS: Record<ThreadListV2Status, string | null> = {
+const STATUS_LABELS: Record<ThreadListV2Status, string | Msg | null> = {
+  connecting: msg({ context: "connection status" })`Connecting`,
+  reconnecting: msg({ context: "connection status" })`Reconnecting`,
+  offline: msg({ context: "connection status" })`Offline`,
   approval: msg("Needs approval"),
   input: msg("Needs input"),
   request: msg("Guest request"),
@@ -33,7 +36,7 @@ const STATUS_LABELS: Record<ThreadListV2Status, string | null> = {
 /** The status a card shows, as the thread list row does: Done once a turn finished unseen. */
 function cardStatus(
   thread: EnvironmentThreadShell,
-): (StatusLabel & { readonly label: string }) | null {
+): (StatusLabel & { readonly label: string | Msg }) | null {
   const status = resolveThreadListV2RowStatus(thread);
   if (status === "ready" && threadHasUnseenCompletion(thread)) {
     return { ...DONE_STATUS_LABEL, label: DONE_STATUS_LABEL.label! };
@@ -94,7 +97,7 @@ export function ThreadCard(props: {
       </Text>
       <Text className="text-xs text-foreground-muted">
         {isSnoozed && thread.snoozedUntil !== null ? (
-          m(msg("Wakes {time}", { time: wakeLabel(thread.snoozedUntil) }))
+          m(msg`Wakes ${{ time: wakeLabel(thread.snoozedUntil) }}`)
         ) : (
           <RelativeTime timestamp={thread.updatedAt} />
         )}

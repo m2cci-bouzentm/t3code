@@ -44,8 +44,8 @@ export function ProjectColorSheet(props: {
     );
     if (results.some((result) => result._tag === "Failure")) {
       Dialog.alert(
-        gt("Could not save the project color"),
-        gt("Try again when the machine is connected."),
+        gt`Could not save the project color`,
+        gt`Try again when the machine is connected.`,
       );
     }
   };
@@ -58,7 +58,7 @@ export function ProjectColorSheet(props: {
       onRequestClose={props.onClose}
     >
       <Pressable
-        accessibilityLabel={gt("Close")}
+        accessibilityLabel={gt`Close`}
         className="flex-1 bg-black/55"
         onPress={props.onClose}
       />
@@ -70,7 +70,7 @@ export function ProjectColorSheet(props: {
           <View className="mb-3.5 h-1 w-9 self-center rounded-full bg-foreground-muted/50" />
           <Text className="font-t3-medium text-base text-foreground">{scope.title}</Text>
           <Text className="mb-4 text-sm text-foreground-muted">
-            {gt("Color, on every machine and device")}
+            {gt`Color, on every machine and device`}
           </Text>
           <View accessibilityRole="radiogroup" className="flex-row flex-wrap gap-y-3.5">
             {ProjectIconColor.literals.map((color) => (
@@ -95,7 +95,7 @@ export function ProjectColorSheet(props: {
             className="mt-3 flex-row items-center gap-2 rounded-lg py-2 active:bg-subtle"
           >
             <View className="size-4 rounded-full border-[1.5px] border-dashed border-foreground-muted" />
-            <Text className="text-sm text-foreground-muted">{gt("No color")}</Text>
+            <Text className="text-sm text-foreground-muted">{gt`No color`}</Text>
           </Pressable>
         </View>
       )}
