@@ -303,12 +303,29 @@ export const layer = HttpApiBuilder.group(
               sessions.cookieName,
               sessions.legacyCookieName,
             );
-            if (
-              credential?.source === "legacy-cookie" &&
+            const isBrowserCookieSession =
+              credential !== undefined &&
+              EnvironmentAuth.isBrowserCookieCredential(credential.source) &&
               result.authenticated &&
-              result.sessionMethod === "browser-session-cookie" &&
-              result.expiresAt
-            ) {
+              result.sessionMethod === "browser-session-cookie";
+            if (!isBrowserCookieSession) {
+              return result;
+            }
+            // The web app reads its session on every start, so a browser in use keeps renewing.
+            const renewed = yield* sessions
+              .renewBrowserSession(credential.token)
+              .pipe(Effect.catch((error) => failEnvironmentInternal("internal_error", error)));
+            if (Option.isSome(renewed)) {
+              yield* appendSessionCookie(
+                request,
+                sessions.cookieName,
+                renewed.value.token,
+                renewed.value.expiresAt,
+              );
+              yield* appendCredentialResponseHeaders;
+              return { ...result, expiresAt: renewed.value.expiresAt };
+            }
+            if (credential.source === "legacy-cookie" && result.expiresAt) {
               yield* appendSessionCookie(
                 request,
                 sessions.cookieName,
