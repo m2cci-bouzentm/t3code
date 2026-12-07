@@ -86,6 +86,32 @@ it.layer(layerTest)("ProjectFaviconResolverLive", (it) => {
   });
 
   describe("resolvePath", () => {
+    it.effect("finds the shallowest nested favicon within the depth cap", () =>
+      Effect.gen(function* () {
+        const resolver = yield* ProjectFaviconResolver.ProjectFaviconResolver;
+        const path = yield* Path.Path;
+        const cwd = yield* makeTempDir;
+        yield* writeTextFile(cwd, "services/frontend/public/favicon.svg", "<svg>app</svg>");
+        yield* writeTextFile(cwd, "services/frontend/public/deep/x/favicon.svg", "<svg>deep</svg>");
+
+        const resolved = yield* resolver.resolvePath(cwd);
+
+        expect(resolved).toBe(path.join(cwd, "services", "frontend", "public", "favicon.svg"));
+      }),
+    );
+
+    it.effect("ignores nested favicons below the depth cap", () =>
+      Effect.gen(function* () {
+        const resolver = yield* ProjectFaviconResolver.ProjectFaviconResolver;
+        const cwd = yield* makeTempDir;
+        yield* writeTextFile(cwd, "a/b/c/d/favicon.svg", "<svg>deep</svg>");
+
+        const resolved = yield* resolver.resolvePath(cwd);
+
+        expect(resolved).toBeNull();
+      }),
+    );
+
     it.effect("prefers a t3.json iconPath over well-known files", () =>
       Effect.gen(function* () {
         const resolver = yield* ProjectFaviconResolver.ProjectFaviconResolver;
