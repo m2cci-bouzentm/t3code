@@ -50,6 +50,7 @@ import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
 import { useClientSettings } from "../../hooks/useSettings";
 import { GuestShareIndicator } from "./GuestShareControls";
+import { ForkThreadButton } from "./ForkThreadButton";
 import { SubagentButton } from "./SubagentButton";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
@@ -59,6 +60,8 @@ interface ChatHeaderProps {
   activeThreadTitle: string;
   activeThreadLinkOrigin?: string | null | undefined;
   isServerThread: boolean;
+  /** A subagent or side chat, which a fork turns into a thread of the thread list. */
+  isChildOrSideThread: boolean;
   activeProject: EnvironmentProject | null;
   parentThreadLink: { threadId: ThreadId; title: string } | null;
   onOpenThread: (threadId: ThreadId) => void;
@@ -84,6 +87,7 @@ export const ChatHeader = memo(function ChatHeader({
   activeThreadTitle,
   activeThreadLinkOrigin,
   isServerThread,
+  isChildOrSideThread,
   activeProject,
   parentThreadLink,
   onOpenThread,
@@ -428,6 +432,9 @@ export const ChatHeader = memo(function ChatHeader({
           ) : null}
         </WorkspaceBreadcrumbItem>
       </WorkspaceBreadcrumb>
+      {isServerThread && canOperateThread && isChildOrSideThread ? (
+        <ForkThreadButton threadRef={activeThreadRef} />
+      ) : null}
       {isServerThread && canOperateThread ? <SubagentButton threadRef={activeThreadRef} /> : null}
       {isServerThread ? <GuestShareIndicator threadRef={activeThreadRef} /> : null}
     </div>

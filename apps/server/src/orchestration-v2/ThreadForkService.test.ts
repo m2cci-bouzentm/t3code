@@ -12,6 +12,7 @@ import {
   ProviderThreadId,
   RunId,
   ThreadId,
+  isListedThreadLineage,
 } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -284,5 +285,20 @@ it.effect("marks only requested forks as side chats and inherits parent permissi
       { sideChat: true },
     ).pipe(Effect.flip);
     assert.equal(fromDelegated.cause, "A subagent cannot start a side chat.");
+  }),
+);
+
+it.effect("forks a subagent or a side chat into a listed thread", () =>
+  Effect.gen(function* () {
+    const sourceRun = makeSourceRun("completed");
+    const source = makeSourceProjection(sourceRun);
+    for (const lineage of [
+      { ...source.thread.lineage, relationshipToParent: "subagent" as const },
+      { ...source.thread.lineage, sideChat: true },
+    ]) {
+      const fork = yield* planFork(sourceRun, { ...source, thread: { ...source.thread, lineage } });
+      assert.equal(fork.targetThread.lineage.relationshipToParent, "fork");
+      assert.isTrue(isListedThreadLineage(fork.targetThread.lineage));
+    }
   }),
 );

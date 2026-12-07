@@ -39,6 +39,7 @@ import ChatView from "../ChatView";
 import { Button } from "../ui/button";
 import { toastManager } from "../ui/toast";
 import { BackgroundThreadContext } from "./backgroundThread";
+import { ForkThreadButton } from "./ForkThreadButton";
 import { closeThreadFindIn } from "./threadFindStore";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
@@ -164,46 +165,49 @@ export default function SideThreadPane(props: {
       data-testid="side-thread-pane"
       className="flex h-full min-h-0 flex-col"
     >
-      {isSideChat ? (
-        <div className="flex h-9 shrink-0 items-center gap-1 border-b border-border pr-1 pl-3">
-          <h2 className="min-w-0 flex-1 truncate text-xs font-medium">{title}</h2>
-          <SharedTooltipTrigger
-            render={
-              <Button
-                variant="ghost"
-                size="xs"
-                aria-disabled={!canAddToChat || undefined}
-                onClick={addToChat}
-              >
-                <T>Add to chat</T>
-              </Button>
-            }
-            label={
-              canAddToChat
-                ? gt`Adds this side chat to the main thread's next message.`
-                : gt`Available after the first message.`
-            }
-            side="bottom"
-          />
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            aria-label={gt`Delete side chat`}
-            disabled={!canOperate || shell === null || deleting}
-            onClick={() => void deleteSideChat()}
-          >
-            <Trash2Icon />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            aria-label={gt`Close side chat`}
-            onClick={props.onClose}
-          >
-            <XIcon />
-          </Button>
-        </div>
-      ) : null}
+      <div className="flex h-9 shrink-0 items-center gap-1 border-b border-border pr-1 pl-3">
+        <h2 className="min-w-0 flex-1 truncate text-xs font-medium">{title}</h2>
+        {canOperate && shell !== null && <ForkThreadButton threadRef={threadRef} />}
+        {isSideChat && (
+          <>
+            <SharedTooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  aria-disabled={!canAddToChat || undefined}
+                  onClick={addToChat}
+                >
+                  <T>Add to chat</T>
+                </Button>
+              }
+              label={
+                canAddToChat
+                  ? gt`Adds this side chat to the main thread's next message.`
+                  : gt`Available after the first message.`
+              }
+              side="bottom"
+            />
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label={gt`Delete side chat`}
+              disabled={!canOperate || shell === null || deleting}
+              onClick={() => void deleteSideChat()}
+            >
+              <Trash2Icon />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label={gt`Close side chat`}
+              onClick={props.onClose}
+            >
+              <XIcon />
+            </Button>
+          </>
+        )}
+      </div>
       {renderState === "missing" ? (
         <p className="p-3 text-xs text-muted-foreground">
           {isSideChat ? (

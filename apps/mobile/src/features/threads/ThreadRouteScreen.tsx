@@ -37,6 +37,7 @@ import {
   type RunId,
   ThreadId,
   type ProjectScript,
+  type ScopedThreadRef,
 } from "@t3tools/contracts";
 import {
   projectScriptCwd,
@@ -106,7 +107,10 @@ import { useMissingWorkspace } from "./useThreadWorkspace";
 import { useThreadComposerState } from "../../state/use-thread-composer-state";
 import { resolveMergeBackTargetThreadId } from "@t3tools/client-runtime/state/thread-relationships";
 import { resolveProjectDisplayTitle } from "@t3tools/client-runtime/state/project-grouping";
-import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
+import type {
+  EnvironmentProject,
+  EnvironmentThreadShell,
+} from "@t3tools/client-runtime/state/shell";
 import { resolveLatestMergeBackRun } from "@t3tools/client-runtime/state/thread-workflows";
 import { threadEnvironment } from "../../state/threads";
 import { threadErrorText } from "@t3tools/client-runtime/state/threads";
@@ -653,6 +657,14 @@ function LiveThreadRouteController(props: ThreadRouteScreenProps) {
       }}
     />,
   );
+}
+
+/** A subagent or side chat lives in its parent's view; the header offers to fork it into the list. */
+function childOrSideThreadRef(thread: EnvironmentThreadShell): ScopedThreadRef | null {
+  const isChildOrSideThread =
+    thread.lineage.relationshipToParent === "subagent" || thread.lineage.sideChat === true;
+  if (!isChildOrSideThread) return null;
+  return scopeThreadRef(thread.environmentId, thread.id);
 }
 
 function ThreadRouteHeader(
@@ -1449,6 +1461,7 @@ function ThreadRouteContent(
               inspectorMode={inspectorMode}
               onOpenFilesInspector={handleOpenFilesInspector}
               onReturnToThread={props.onReturnToThread}
+              childOrSideThread={childOrSideThreadRef(selectedThread)}
             />
           )
         }
