@@ -10,10 +10,10 @@ import { formatRelativeTimeLabel } from "../../timestampFormat";
 import { ProjectFavicon } from "../ProjectFavicon";
 import {
   hasUnseenCompletion,
-  resolveSidebarRowStatus,
-  resolveSidebarThreadStatus,
-  resolveThreadLastVisitedAt,
-} from "../Sidebar.logic";
+  resolveThreadListRowStatus,
+  resolveThreadListStatus,
+} from "@t3tools/client-runtime/state/thread-status";
+import { resolveThreadLastVisitedAt } from "../Sidebar.logic";
 import { resolveThreadTopStatus, TopStatusIcon } from "../sidebar/threadTopStatus";
 import {
   projectColorsByEnvironment,
@@ -248,7 +248,7 @@ function ThreadBoardCard(props: {
   const lastVisitedAt = resolveThreadLastVisitedAt(thread.lastVisitedAt, localLastVisitedAt);
   const topStatus = resolveThreadTopStatus(
     {
-      status: resolveSidebarRowStatus({ ...thread, lastVisitedAt }),
+      status: resolveThreadListRowStatus({ ...thread, lastVisitedAt }),
       goalActive: thread.goal?.status === "active",
       isWoke: false,
       isUnread: hasUnseenCompletion({ ...thread, lastVisitedAt }),
@@ -263,7 +263,7 @@ function ThreadBoardCard(props: {
     (target) =>
       planThreadBoardMove(thread, target, {
         now: props.now,
-        status: resolveSidebarThreadStatus,
+        status: resolveThreadListStatus,
       }).length > 0,
   );
 
@@ -471,7 +471,7 @@ export function ThreadBoard(props: {
 
   const showMoreCards = (column: ThreadBoardColumn) =>
     setCardLimits((current) => ({ ...current, [column]: current[column] + BOARD_PAGE_SIZE }));
-  const boardOptions = { now, status: resolveSidebarThreadStatus };
+  const boardOptions = { now, status: resolveThreadListStatus };
   const projectByMemberKey = indexBoardProjects(props.allProjects);
   const scopedProject = props.projects.find((project) => project.projectKey === filters.projectKey);
   const scopedThreads = scopedProject

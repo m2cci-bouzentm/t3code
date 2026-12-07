@@ -3,7 +3,6 @@ import { AsyncResult } from "effect/reactivity";
 import { msg, useGT, useMessages } from "gt-react-native";
 
 import { ListChoiceRow } from "../../components/ui/ListChoiceRow";
-import { ListToggleRow } from "../../components/ui/ListToggleRow";
 import type { ProjectSortOrder } from "../../persistence/mobile-preferences";
 import { mobilePreferencesAtom, saveMobilePreferences } from "../../state/preferences";
 import { useAtomCommand } from "../../state/use-atom-command";
@@ -20,12 +19,6 @@ const PROJECT_SORT_OPTIONS: ReadonlyArray<{
   { order: "alphabetical", label: msg("Alphabetical") },
 ];
 
-/** Whether this device's Threads tab lists each project with its threads. */
-export function useGroupThreadsByProject(): boolean {
-  const preferences = useAtomValue(mobilePreferencesAtom);
-  return AsyncResult.isSuccess(preferences) && preferences.value.groupThreadsByProject === true;
-}
-
 /** How this device orders projects in the Threads tab, like the desktop sidebar setting. */
 export function useProjectSortOrder(): ProjectSortOrder {
   const preferences = useAtomValue(mobilePreferencesAtom);
@@ -33,25 +26,14 @@ export function useProjectSortOrder(): ProjectSortOrder {
   return preferences.value.projectSortOrder ?? DEFAULT_PROJECT_SORT_ORDER;
 }
 
-/** The device settings of the Threads tab: grouping by project and the project order. */
+/** The device setting of the Threads tab: the order of its project folders. */
 export function ThreadListGroupingSection() {
   const gt = useGT();
   const m = useMessages();
   const savePreferences = useAtomCommand(saveMobilePreferences);
-  const grouped = useGroupThreadsByProject();
   const sortOrder = useProjectSortOrder();
   return (
     <>
-      <SettingsSection title={gt`This device`}>
-        <ListToggleRow
-          label={gt`Group by project`}
-          description={gt`Threads list shows each project with its threads, like the desktop sidebar`}
-          value={grouped}
-          onValueChange={(groupThreadsByProject) => {
-            void savePreferences({ groupThreadsByProject });
-          }}
-        />
-      </SettingsSection>
       <SettingsSection title={gt`Sort projects`}>
         {PROJECT_SORT_OPTIONS.map((option, index) => (
           <ListChoiceRow

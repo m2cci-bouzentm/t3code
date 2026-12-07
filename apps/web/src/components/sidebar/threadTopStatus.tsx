@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 
 import { cn } from "~/lib/utils";
-import type { SidebarThreadStatus } from "../Sidebar.logic";
+import type { ThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
 
 const TOP_STATUS_ICONS = {
   connection: UnplugIcon,
@@ -34,7 +34,7 @@ export function TopStatusIcon(props: { icon: keyof typeof TOP_STATUS_ICONS; clas
 /** What a thread shows next to its title in the sidebar and on the board: icon, label, color. */
 export function resolveThreadTopStatus(
   input: {
-    readonly status: SidebarThreadStatus;
+    readonly status: ThreadListStatus;
     readonly goalActive: boolean;
     readonly isWoke: boolean;
     readonly isUnread: boolean;

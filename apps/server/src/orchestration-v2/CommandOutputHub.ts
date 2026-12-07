@@ -6,10 +6,11 @@ import {
   type OrchestrationV2TurnItem,
 } from "@t3tools/contracts";
 import {
-  appendTerminalOutput,
-  EMPTY_TERMINAL_OUTPUT,
+  appendTerminalOutputScreen,
+  EMPTY_TERMINAL_OUTPUT_SCREEN,
+  formatTerminalOutput,
   normalizeTerminalOutput,
-  type TerminalOutputState,
+  type TerminalOutputScreenState,
   TERMINAL_OUTPUT_TAIL_CHARS,
   terminalOutputResumeText,
 } from "@t3tools/shared/terminalOutput";
@@ -112,10 +113,10 @@ function setBounded<V>(
 export const make = Effect.gen(function* () {
   const eventSink = yield* EventSink.EventSinkV2;
   const projections = yield* ProjectionStore.ProjectionStoreV2;
-  const tails = new Map<string, TerminalOutputState>();
-  const finished = new Map<string, TerminalOutputState>();
+  const tails = new Map<string, TerminalOutputScreenState>();
+  const finished = new Map<string, TerminalOutputScreenState>();
   const background = new Set<string>();
-  const finishedBackground = new Map<string, TerminalOutputState>();
+  const finishedBackground = new Map<string, TerminalOutputScreenState>();
   const subscribers = new Map<string, Set<Subscriber>>();
 
   const wakeAll = (key: string, chunk: string) =>
@@ -139,7 +140,10 @@ export const make = Effect.gen(function* () {
     Effect.suspend(() => {
       if (chunk.length === 0) return Effect.void;
       const key = commandKey(target);
-      const tail = appendTerminalOutput(tails.get(key) ?? EMPTY_TERMINAL_OUTPUT, chunk);
+      const tail = appendTerminalOutputScreen(
+        tails.get(key) ?? EMPTY_TERMINAL_OUTPUT_SCREEN,
+        chunk,
+      );
       setBounded(tails, key, tail, MAX_LIVE_COMMANDS, (oldest) => {
         // Eviction invalidates viewers' state; resync on their next frame.
         for (const subscriber of subscribers.get(oldest) ?? []) {
@@ -170,7 +174,7 @@ export const make = Effect.gen(function* () {
       setBounded(
         finishedBackground,
         key,
-        tails.get(key) ?? EMPTY_TERMINAL_OUTPUT,
+        tails.get(key) ?? EMPTY_TERMINAL_OUTPUT_SCREEN,
         MAX_FINISHED_COMMANDS,
       );
       tails.delete(key);
@@ -273,19 +277,21 @@ export const make = Effect.gen(function* () {
           const tail = tails.get(key) ?? finished.get(key);
           const backgroundTail = finishedBackground.get(key);
           if (settled !== undefined && backgroundTail !== undefined) {
+            const formatted = formatTerminalOutput(backgroundTail);
             return {
               kind: "replace",
-              text: backgroundTail.text,
-              truncated: backgroundTail.truncated,
+              text: formatted.text,
+              truncated: formatted.truncated,
               running: false,
             };
           }
           if (settled !== undefined && !background.has(key)) {
             if (settled.output === undefined && tail !== undefined) {
+              const formatted = formatTerminalOutput(tail);
               return {
                 kind: "replace",
-                text: tail.text,
-                truncated: tail.truncated,
+                text: formatted.text,
+                truncated: formatted.truncated,
                 running: false,
               };
             }

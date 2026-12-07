@@ -8,8 +8,10 @@ import {
 import type { EnvironmentId, ThreadTicketStage } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import * as Schema from "effect/Schema";
+import { msg, useGT } from "gt-react";
 
 import { useLocalStorage } from "../../hooks/useLocalStorage";
+import { m } from "../../i18n/messages";
 import { useNowMinute } from "../../hooks/useNowMinute";
 import { useClientSettings } from "../../hooks/useSettings";
 import { useSidebarProjectGroups } from "../../hooks/useSidebarProjectGroups";
@@ -28,8 +30,8 @@ import { buildThreadRouteParams } from "../../threadRoutes";
 import { formatUpcomingTimestamp } from "../../timestampFormat";
 import { DEFAULT_INTERACTION_MODE } from "../../types";
 import { AppRouteModal, AppRouteModalClose } from "../AppRouteModal";
-import { requestCustomSnooze } from "../CustomSnoozeDialog";
-import { resolveSidebarThreadStatus } from "../Sidebar.logic";
+import { requestCustomSnooze } from "../customSnoozeDialogStore";
+import { resolveThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
 import { pickSnoozePreset, resolveSnoozePresets, type SnoozePreset } from "../Sidebar.snooze";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { DEFAULT_BOARD_FILTERS, ThreadBoard, type BoardProject } from "./ThreadBoard";
@@ -60,7 +62,7 @@ function reportBoardFailure(title: string, result: BoardCommandFailure) {
     stackedThreadToast({
       type: "error",
       title,
-      description: error instanceof Error ? error.message : "An error occurred.",
+      description: error instanceof Error ? error.message : m(msg("An error occurred.")),
     }),
   );
 }
@@ -72,6 +74,7 @@ export function ThreadBoardPage() {
     BoardFiltersSchema,
   );
   const navigate = useNavigate();
+  const gt = useGT();
   const nowMinute = useNowMinute();
   const liveThreads = useQuietThreadShells();
   const delegatedUnderParent = useDelegatedUnderParent();
@@ -134,7 +137,7 @@ export function ThreadBoardPage() {
     const localApi = readLocalApi();
     if (!confirmThreadArchive || !localApi) return true;
     const confirmed = await settlePromise(() =>
-      localApi.dialogs.confirm(`Archive thread "${thread.title}"?`),
+      localApi.dialogs.confirm(gt`Archive thread "${{ title: thread.title }}"?`),
     );
     return confirmed._tag === "Success" && confirmed.value;
   };
@@ -144,7 +147,7 @@ export function ThreadBoardPage() {
     to: ThreadBoardColumn,
     order: readonly ThreadBoardOrderAssignment[],
   ) => {
-    const steps = planThreadBoardMove(thread, to, { now, status: resolveSidebarThreadStatus });
+    const steps = planThreadBoardMove(thread, to, { now, status: resolveThreadListStatus });
     if (steps.includes("archive")) {
       const confirmed = await isArchiveConfirmed(thread);
       if (!confirmed) return;
@@ -152,7 +155,10 @@ export function ThreadBoardPage() {
     for (const step of steps) {
       const result: BoardCommandResult = await runStep(step, thread);
       if (result._tag === "Failure") {
-        reportBoardFailure(`Failed to move thread to ${THREAD_BOARD_COLUMN_LABELS[to]}`, result);
+        reportBoardFailure(
+          gt`Failed to move thread to ${{ column: THREAD_BOARD_COLUMN_LABELS[to] }}`,
+          result,
+        );
         return;
       }
     }
@@ -160,7 +166,7 @@ export function ThreadBoardPage() {
       const target = scopeThreadRef(assignment.thread.environmentId, assignment.thread.id);
       const result: BoardCommandResult = await reorderActiveThread(target, assignment.orderKey);
       if (result._tag === "Failure") {
-        reportBoardFailure("Failed to save the order of the threads", result);
+        reportBoardFailure(gt`Failed to save the order of the threads`, result);
         return;
       }
     }
@@ -181,14 +187,14 @@ export function ThreadBoardPage() {
     if (!choice) return;
     const target = scopeThreadRef(thread.environmentId, thread.id);
     const result: BoardCommandResult = await snoozeThread(target, choice.snoozedUntil);
-    if (result._tag === "Failure") reportBoardFailure("Failed to snooze thread", result);
+    if (result._tag === "Failure") reportBoardFailure(gt`Failed to snooze thread`, result);
   };
 
   const deleteThread = async (thread: ThreadBoardThread) => {
     const target = scopeThreadRef(thread.environmentId, thread.id);
     const result: BoardCommandResult = await confirmAndDeleteThread(target, thread.title);
     if (result._tag === "Failure") {
-      reportBoardFailure("Failed to delete thread", result);
+      reportBoardFailure(gt`Failed to delete thread`, result);
       return;
     }
     refreshArchivedThreadsForEnvironment(thread.environmentId);
@@ -200,8 +206,8 @@ export function ThreadBoardPage() {
       toastManager.add(
         stackedThreadToast({
           type: "error",
-          title: "Failed to add ticket",
-          description: "No model is available for this project.",
+          title: gt`Failed to add ticket`,
+          description: gt`No model is available for this project.`,
         }),
       );
       return;
@@ -221,14 +227,14 @@ export function ThreadBoardPage() {
       },
     });
     if (created._tag === "Failure") {
-      reportBoardFailure("Failed to add ticket", created);
+      reportBoardFailure(gt`Failed to add ticket`, created);
       return;
     }
     const staged: BoardCommandResult = await stageThread({
       environmentId: project.environmentId,
       input: { threadId, stage },
     });
-    if (staged._tag === "Failure") reportBoardFailure("Failed to add ticket", staged);
+    if (staged._tag === "Failure") reportBoardFailure(gt`Failed to add ticket`, staged);
   };
 
   const handleOpenThread = (thread: ThreadBoardThread) => {
@@ -239,10 +245,10 @@ export function ThreadBoardPage() {
   };
 
   return (
-    <AppRouteModal label="Board">
+    <AppRouteModal label={gt`Board`}>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <header className="flex min-h-12 shrink-0 items-center gap-3 border-b ps-5 pe-2">
-          <h1 className="text-sm font-medium">Board</h1>
+          <h1 className="text-sm font-medium">{gt`Board`}</h1>
           <div className="flex-1" />
           <AppRouteModalClose />
         </header>

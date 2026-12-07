@@ -6,9 +6,10 @@ import {
 } from "@t3tools/client-runtime/state/thread-board";
 import { describe, expect, it } from "vite-plus/test";
 
-import { resolveSidebarThreadSection, resolveSidebarThreadStatus } from "../Sidebar.logic";
+import { resolveThreadListSection } from "@t3tools/client-runtime/state/thread-list";
+import { resolveThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
 
-const NOW = { now: "2026-11-14T10:00:00.000Z", status: resolveSidebarThreadStatus };
+const NOW = { now: "2026-11-14T10:00:00.000Z", status: resolveThreadListStatus };
 const LATER = "2026-11-14T12:00:00.000Z";
 
 function makeThread(overrides: Partial<ThreadBoardThread> = {}): ThreadBoardThread {
@@ -47,7 +48,7 @@ describe("the board and the sidebar", () => {
           const isTicketColumn = column === "backlog" || column === "ready";
           expect(isTicketThread(thread, NOW)).toBe(isTicketColumn);
           if (isTicketColumn || column === "archived") continue;
-          const section = resolveSidebarThreadSection({
+          const section = resolveThreadListSection({
             snoozed: effectiveSnoozed(thread, NOW),
             settled: thread.settledOverride === "settled",
             pinned: false,

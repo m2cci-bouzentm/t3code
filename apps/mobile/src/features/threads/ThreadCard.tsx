@@ -26,6 +26,7 @@ const STATUS_LABELS: Record<ThreadListV2Status, string | Msg | null> = {
   approval: msg("Needs approval"),
   input: msg("Needs input"),
   request: msg("Guest request"),
+  preparing: msg({ context: "thread status, its workspace is being set up" })`Setting up`,
   working: msg("Working"),
   waiting: msg("Waiting"),
   failed: msg("Failed"),

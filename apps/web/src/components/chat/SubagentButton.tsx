@@ -6,6 +6,7 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import type { ProviderInstanceId, ScopedThreadRef } from "@t3tools/contracts";
+import { useGT } from "gt-react";
 import { BotIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -36,6 +37,7 @@ export function SubagentButton({ threadRef }: { readonly threadRef: ScopedThread
   const [creating, setCreating] = useState(false);
 
   const navigate = useNavigate();
+  const gt = useGT();
   const shell = useThreadShell(threadRef);
   const settings = useEnvironmentSettings(threadRef.environmentId);
   const providers =
@@ -71,7 +73,7 @@ export function SubagentButton({ threadRef }: { readonly threadRef: ScopedThread
       const error = squashAtomCommandFailure(result);
       toastManager.add({
         type: "error",
-        title: "Could not start the sub agent",
+        title: gt`Could not start the sub agent`,
         description: error instanceof Error ? error.message : undefined,
       });
       return;
@@ -88,11 +90,11 @@ export function SubagentButton({ threadRef }: { readonly threadRef: ScopedThread
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger render={<Button size="xs" variant="ghost-muted" />}>
         <BotIcon aria-hidden />
-        Sub agent
+        {gt`Sub agent`}
       </PopoverTrigger>
       <PopoverPopup align="end" width="md">
         <div className="flex flex-col gap-3">
-          <PopoverTitle>Start a sub agent</PopoverTitle>
+          <PopoverTitle>{gt`Start a sub agent`}</PopoverTitle>
           <ProviderModelPicker
             environmentId={threadRef.environmentId}
             activeInstanceId={activeChoice.instanceId}
@@ -105,14 +107,14 @@ export function SubagentButton({ threadRef }: { readonly threadRef: ScopedThread
             onInstanceModelChange={(instanceId, model) => setChoice({ instanceId, model })}
           />
           <Textarea
-            aria-label="Sub agent task"
-            placeholder="The sub agent gets only this task. Its result returns to this thread."
+            aria-label={gt`Sub agent task`}
+            placeholder={gt`The sub agent gets only this task. Its result returns to this thread.`}
             value={task}
             disabled={creating}
             onChange={(event) => setTask(event.target.value)}
           />
           <Button size="sm" disabled={creating || task.trim() === ""} onClick={createSubagent}>
-            {creating ? "Starting..." : "Start"}
+            {creating ? gt`Starting...` : gt`Start`}
           </Button>
         </div>
       </PopoverPopup>

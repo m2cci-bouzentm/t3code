@@ -56,28 +56,6 @@ export const PersistedConnectionTarget = Schema.Union([
 ]);
 export type PersistedConnectionTarget = typeof PersistedConnectionTarget.Type;
 
-/** The same target under another name, as an instance of its own class so the catalog encodes it. */
-export function relabelConnectionTarget(target: ConnectionTarget, label: string): ConnectionTarget {
-  switch (target._tag) {
-    case "PrimaryConnectionTarget": {
-      const { _tag, ...fields } = target;
-      return new PrimaryConnectionTarget({ ...fields, label });
-    }
-    case "BearerConnectionTarget": {
-      const { _tag, ...fields } = target;
-      return new BearerConnectionTarget({ ...fields, label });
-    }
-    case "RelayConnectionTarget": {
-      const { _tag, ...fields } = target;
-      return new RelayConnectionTarget({ ...fields, label });
-    }
-    case "SshConnectionTarget": {
-      const { _tag, ...fields } = target;
-      return new SshConnectionTarget({ ...fields, label });
-    }
-  }
-}
-
 export type NetworkStatus = "unknown" | "offline" | "online";
 
 export const ConnectionTransientReason = Schema.Literals([
@@ -218,6 +196,11 @@ export interface SupervisorConnectionState {
   readonly retryAt: number | null;
   /** While connected: saved routes whose host refused this device's credential on the way. */
   readonly refusedRouteIds: ReadonlyArray<string>;
+  /**
+   * Counts returns of the app from the background after which the live socket answered its
+   * probe, so it had delivered every earlier update. Missing until the first.
+   */
+  readonly confirmedResumes?: number;
 }
 
 export const NO_REFUSED_ROUTES: ReadonlyArray<string> = Object.freeze([]);
