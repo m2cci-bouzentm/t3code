@@ -70,6 +70,10 @@ const FAVICON_CANDIDATES = [
 // Flutter's default favicon ranks below icons a project declares in its source.
 const FALLBACK_FAVICON_CANDIDATES = ["web/favicon.png"] as const;
 
+const NESTED_FAVICON_NAMES = ["favicon.svg", "favicon.ico", "favicon.png"] as const;
+// Deep enough for a monorepo app's public folder, such as `services/frontend/public`.
+const NESTED_FAVICON_MAX_DEPTH = 3;
+
 const ICON_SOURCE_FILES = [
   "index.html",
   "public/index.html",
@@ -375,6 +379,66 @@ const make = Effect.gen(function* () {
     return yield* findExistingFile(projectCwd, candidates, "workspace");
   });
 
+  // Breadth first, so the shallowest favicon wins; names are sorted so the pick is stable.
+  const findNestedFavicon = Effect.fn("ProjectFaviconResolver.findNestedFavicon")(function* (
+    projectCwd: string,
+  ): Effect.fn.Return<string | null, ProjectFaviconResolutionError> {
+    let directories: ReadonlyArray<string> = [""];
+    for (let depth = 0; depth <= NESTED_FAVICON_MAX_DEPTH; depth++) {
+      const nextDirectories: Array<string> = [];
+      for (const directory of directories) {
+        const absoluteDirectory = path.join(projectCwd, directory);
+        const names = yield* optionOnMissing(fileSystem.readDirectory(absoluteDirectory)).pipe(
+          Effect.mapError(
+            (cause) =>
+              new ProjectFaviconResolutionError({
+                operation: "read-source",
+                workspaceRoot: projectCwd,
+                relativePath: directory,
+                absolutePath: absoluteDirectory,
+                cause,
+              }),
+          ),
+        );
+        if (Option.isNone(names)) {
+          continue;
+        }
+        const sortedNames = [...names.value].sort();
+        const faviconCandidates = NESTED_FAVICON_NAMES.filter((name) =>
+          sortedNames.includes(name),
+        ).map((name) => path.join(directory, name));
+        const favicon = yield* findExistingFile(projectCwd, faviconCandidates, "workspace");
+        if (favicon) {
+          return favicon;
+        }
+        if (depth === NESTED_FAVICON_MAX_DEPTH) {
+          continue;
+        }
+        for (const name of sortedNames) {
+          const childPath = path.join(directory, name);
+          const absoluteChildPath = path.join(projectCwd, childPath);
+          const stats = yield* optionOnMissing(fileSystem.stat(absoluteChildPath)).pipe(
+            Effect.mapError(
+              (cause) =>
+                new ProjectFaviconResolutionError({
+                  operation: "stat-candidate",
+                  workspaceRoot: projectCwd,
+                  relativePath: childPath,
+                  absolutePath: absoluteChildPath,
+                  cause,
+                }),
+            ),
+          );
+          if (Option.isSome(stats) && stats.value.type === "Directory") {
+            nextDirectories.push(childPath);
+          }
+        }
+      }
+      directories = nextDirectories;
+    }
+    return null;
+  });
+
   // Probe concurrently but join in list order so lower-ranked probes cannot delay a hit.
   // A failure surfaces only if no earlier probe found a file. Probes are short file checks, so the
   // rest finish on their own after a hit rather than being interrupted into failed trace spans.
@@ -439,7 +503,12 @@ const make = Effect.gen(function* () {
       return sourceDeclared;
     }
 
-    return yield* findExistingFile(projectCwd, FALLBACK_FAVICON_CANDIDATES, "workspace");
+    const fallback = yield* findExistingFile(projectCwd, FALLBACK_FAVICON_CANDIDATES, "workspace");
+    if (fallback) {
+      return fallback;
+    }
+
+    return yield* findNestedFavicon(projectCwd);
   });
 
   const faviconCache = yield* Cache.makeWith<string, string | null, ProjectFaviconResolutionError>(
