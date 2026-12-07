@@ -1,25 +1,12 @@
 import { useGT, useMessages } from "gt-react-native";
 import { useAtomValue } from "@effect/atom-react";
-import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
-import {
-  isAtomCommandInterrupted,
-  squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
-import {
-  AuthOrchestrationOperateScope,
-  EnvironmentId,
-  type ScopedThreadRef,
-  ThreadId,
-} from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope, EnvironmentId } from "@t3tools/contracts";
 import * as Cause from "effect/Cause";
 import { AsyncResult } from "effect/reactivity";
 
 import * as Dialog from "../../components/ui/Dialog";
-import { uuidv4 } from "../../lib/uuid";
 import { serverEnvironment } from "../../state/server";
 import { shellEnvironment } from "../../state/shell";
-import { threadEnvironment } from "../../state/threads";
 import { readEnvironmentScope, useEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
 
@@ -31,8 +18,6 @@ import {
 } from "../layout/AdaptiveWorkspaceLayout";
 import type { ThreadInspectorMode } from "./thread-inspector-navigation";
 import { useWorkspaceBackNavigation } from "../layout/workspace/useAndroidWorkspaceNavigation";
-import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspaceDetail";
-import { waitForThreadShell } from "./threadForkNavigation";
 import {
   threadTerminalMenu,
   useThreadGitMenuDefinition,
@@ -49,8 +34,6 @@ export function ThreadHeader(props: {
   readonly cwd: string | null;
   readonly inspectorMode: ThreadInspectorMode | null;
   readonly onOpenFilesInspector: () => void;
-  /** A subagent or side chat, which Fork turns into a thread of the thread list. */
-  readonly childOrSideThread: ScopedThreadRef | null;
 }) {
   const gt = useGT();
   const m = useMessages();
@@ -63,10 +46,6 @@ export function ThreadHeader(props: {
   const serverConfig = useAtomValue(serverEnvironment.configValueAtom(environmentId));
   const canOperate = useEnvironmentScope(environmentId, AuthOrchestrationOperateScope);
   const openInEditor = useAtomCommand(shellEnvironment.openInEditor, { reportFailure: false });
-  const forkFromLatest = useAtomCommand(threadEnvironment.forkFromLatest, {
-    reportFailure: false,
-  });
-  const selectDetail = useSelectWorkspaceDetail();
   const filesVisible = props.inspectorMode === "files" && panes.auxiliaryPaneVisible;
   const actions: AppBarAction[] = props.hasThreadCwd
     ? [
@@ -98,37 +77,6 @@ export function ThreadHeader(props: {
           Dialog.alert(gt`Open in ${{ editor: "Devin" }}`, String(Cause.squash(result.cause)));
         }
       },
-    });
-  }
-  const forkThread = async (source: ScopedThreadRef) => {
-    const targetThreadId = ThreadId.make(uuidv4());
-    const result = await forkFromLatest({
-      environmentId: source.environmentId,
-      input: { sourceThreadId: source.threadId, targetThreadId, creationSource: "mobile" },
-    });
-    if (result._tag === "Failure") {
-      if (isAtomCommandInterrupted(result)) return;
-      Dialog.alert(
-        gt`Fork not created`,
-        errorDisplayMessage(squashAtomCommandFailure(result), m) ??
-          gt`This thread could not be forked.`,
-      );
-      return;
-    }
-    const forkRef = scopeThreadRef(source.environmentId, targetThreadId);
-    await waitForThreadShell(forkRef);
-    selectDetail({
-      name: "Thread",
-      params: { environmentId: forkRef.environmentId, threadId: targetThreadId },
-    });
-  };
-  const { childOrSideThread } = props;
-  if (childOrSideThread !== null) {
-    actions.push({
-      accessibilityLabel: gt`Fork into a thread of its own`,
-      icon: "arrow.triangle.branch",
-      disabled: !canOperate,
-      onPress: () => void forkThread(childOrSideThread),
     });
   }
   const menus = [gitMenu, terminalMenu].filter((menu): menu is AppBarMenu => menu !== null);
