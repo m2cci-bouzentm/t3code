@@ -55,19 +55,22 @@ function mcpServersView(servers: { readonly [name: string]: McpServerEntry }) {
     );
   return {
     servers: Object.fromEntries(
-      Object.entries(servers).map(([name, { enabled, transport }]) => [
+      // Only an environment's entry carries auto-approved app tools.
+      Object.entries(servers).map(([name, { enabled, transport, ...autoApproved }]) => [
         name,
         transport === undefined
           ? { enabled }
           : transport.type === "stdio"
             ? {
                 enabled,
+                ...autoApproved,
                 command: transport.command,
                 args: transport.args,
                 env: values(transport.env),
               }
             : {
                 enabled,
+                ...autoApproved,
                 url: transport.url,
                 headers: values(transport.headers),
                 ...(transport.oauth === undefined
@@ -102,6 +105,7 @@ interface McpServerInput {
   readonly url?: string;
   readonly headers?: { readonly [name: string]: McpValue };
   readonly oauth?: { readonly clientId: string; readonly clientSecret?: McpValue };
+  readonly autoApprovedAppTools?: ReadonlyArray<string>;
 }
 const invalid = (message: string) =>
   new OrchestratorMcpFailure({ code: "invalid_request", message });
@@ -221,6 +225,9 @@ const projectServerEntry = Effect.fn("EnvironmentToolkit.projectServerEntry")(fu
   inherited: McpServerConfig | undefined,
   projectId: ProjectId | undefined,
 ) {
+  if (server.autoApprovedAppTools !== undefined) {
+    return yield* invalid("`autoApprovedAppTools` goes on the environment's server.");
+  }
   if (server.command !== undefined || server.url !== undefined) {
     return yield* mcpServerConfig(server, existing, projectId);
   }
@@ -346,10 +353,16 @@ export const layer = McpToolAccess.toLayer(EnvironmentToolkit, {
             .pipe(Effect.mapError(unavailable));
           return mcpServersView(saved.projectSettingsOverrides[projectId]?.mcpServers ?? {});
         }
+        // Omitted, the saved list stays: replacing a server's address should not drop it.
+        const autoApprovedAppTools =
+          server?.autoApprovedAppTools ?? current.mcpServers[name]?.autoApprovedAppTools;
         const config =
           server === null
             ? null
-            : yield* mcpServerConfig(server, current.mcpServers[name], caller?.projectId);
+            : {
+                ...(yield* mcpServerConfig(server, current.mcpServers[name], caller?.projectId)),
+                ...(autoApprovedAppTools === undefined ? {} : { autoApprovedAppTools }),
+              };
         const saved = yield* (yield* McpSignIn.McpSignIn)
           .saveServer({ threadId: scope.thread?.threadId, name, config })
           .pipe(

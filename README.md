@@ -24,5 +24,8 @@ The upstream README is kept as [README.upstream.md](./README.upstream.md).
 - **Privacy defaults**: telemetry, relay tracing and phone OTA updates are off unless turned on.
 - **Antigravity usage**: usage history counts ACP Registry instances running `antigravity-acp` and names Gemini 4 Neon.
 - **Machine rename**: a renamed machine keeps and shows its new name.
+- **Nested project favicon**: a project without a favicon at a known path shows one found in its nested folders.
+- **Auto-approved app tools**: an MCP server can name tools its apps run without asking, such as a save on every edit.
+  Set with `autoApprovedAppTools` through `t3_mcp_server_update`; every other tool still asks.
 - **Mobile app**: board tab, `/subagent`, machine forks, live command output and project colors.
   Threads grouped by project like the desktop sidebar, with the same sort and status colors.

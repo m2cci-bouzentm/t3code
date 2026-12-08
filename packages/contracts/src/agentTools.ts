@@ -107,6 +107,8 @@ export type McpServerTransport = typeof McpServerTransport.Type;
 export const McpServerConfig = Schema.Struct({
   enabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
   transport: McpServerTransport,
+  /** Tools this server's apps run without asking the user, for a tool an app calls on every edit. */
+  autoApprovedAppTools: Schema.optionalKey(Schema.Array(TrimmedNonEmptyString)),
 });
 export type McpServerConfig = typeof McpServerConfig.Type;
 

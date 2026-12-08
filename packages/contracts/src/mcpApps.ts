@@ -1,3 +1,4 @@
+import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
 import { ThreadId, TrimmedNonEmptyString, TurnItemId } from "./baseSchemas.ts";
@@ -32,6 +33,8 @@ export type McpAppToolInfoInput = typeof McpAppToolInfoInput.Type;
 export const McpAppToolInfo = Schema.Struct({
   callable: Schema.Boolean,
   readOnly: Schema.Boolean,
+  /** The user listed it on the server's settings entry, so the host runs it without asking. */
+  autoApproved: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   title: Schema.optional(Schema.String),
   tool: Schema.optional(Schema.Unknown),
 });

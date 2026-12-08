@@ -324,6 +324,7 @@ export function McpAppFrame(props: {
         }
         if (
           !info.readOnly &&
+          !info.autoApproved &&
           !(await confirm(
             mNow(msg`Allow ${{ server: app.server }} to run ${{ tool: info.title ?? name }}?`),
             JSON.stringify(args, null, 2),

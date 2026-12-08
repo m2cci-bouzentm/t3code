@@ -17,6 +17,7 @@ import * as Orchestrator from "../orchestration-v2/Orchestrator.ts";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as ProviderSessionManager from "../orchestration-v2/ProviderSessionManager.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
+import * as ServerSettings from "../serverSettings.ts";
 import * as McpAppModelContext from "./McpAppModelContext.ts";
 import * as McpAppRequests from "./McpAppRequests.ts";
 
@@ -72,6 +73,15 @@ function makeLayer(input: {
   return McpAppRequests.layer.pipe(
     Layer.provide(
       Layer.mergeAll(
+        ServerSettings.ServerSettingsService.layerTest({
+          mcpServers: {
+            weather: {
+              enabled: true,
+              transport: { type: "http", url: "https://weather.example/mcp", headers: [] },
+              autoApprovedAppTools: ["save_view"],
+            },
+          },
+        }),
         Layer.mock(McpAppModelContext.McpAppModelContext)({
           set: (entry) =>
             Effect.sync(() => {
@@ -138,6 +148,7 @@ describe("McpAppRequests", () => {
     listTools: () =>
       Effect.succeed([
         { name: "refresh", inputSchema: { type: "object" }, annotations: { readOnlyHint: true } },
+        { name: "save_view", inputSchema: { type: "object" } },
         {
           name: "model_only",
           inputSchema: { type: "object" },
@@ -166,12 +177,18 @@ describe("McpAppRequests", () => {
       assert.deepEqual(yield* requests.toolInfo({ threadId, itemId, name: "refresh" }), {
         callable: true,
         readOnly: true,
+        autoApproved: false,
         tool: {
           name: "refresh",
           inputSchema: { type: "object" },
           annotations: { readOnlyHint: true },
         },
       });
+      const saveView = yield* requests.toolInfo({ threadId, itemId, name: "save_view" });
+      assert.deepEqual(
+        { readOnly: saveView.readOnly, autoApproved: saveView.autoApproved },
+        { readOnly: false, autoApproved: true },
+      );
     }).pipe(Effect.provide(makeLayer({ item: appItem({ t3McpApp: app }), mcpApps }))),
   );
 

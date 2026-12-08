@@ -197,7 +197,10 @@ function oauthOf(oauth: McpOAuthDraft): Extract<McpServerTransport, { type: "htt
   };
 }
 
-/** The config to save. `previous` is the server being edited: its on/off switch carries over. */
+/**
+ * The config to save. `previous` is the server being edited: its on/off switch and its
+ * auto-approved app tools carry over.
+ */
 export function configOf(draft: McpServerDraft, previous?: McpServerConfig): McpServerConfig {
   const savedUnder = draft.name.trim();
   const variables = draft.variables.map((variable) => variableOf(savedUnder, variable));
@@ -222,5 +225,11 @@ export function configOf(draft: McpServerDraft, previous?: McpServerConfig): Mcp
             return oauth === undefined ? {} : { oauth };
           })(),
         };
-  return { enabled: previous?.enabled ?? true, transport };
+  return {
+    enabled: previous?.enabled ?? true,
+    transport,
+    ...(previous?.autoApprovedAppTools === undefined
+      ? {}
+      : { autoApprovedAppTools: previous.autoApprovedAppTools }),
+  };
 }
