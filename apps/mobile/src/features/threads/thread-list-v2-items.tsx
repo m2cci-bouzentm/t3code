@@ -52,7 +52,7 @@ import type { ThreadListProvider } from "../../state/thread-list-environments";
 import { SymbolView, type AppSymbolName } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
 import { Menu } from "../../components/ui/Menu";
-import { ProjectColorBar } from "./ProjectColorBar";
+import { ThreadColorMark } from "./ThreadColorMark";
 import { EnvironmentMachineSymbol } from "../../components/EnvironmentMachineSymbol";
 import { ProjectFavicon } from "../../components/ProjectFavicon";
 import { groupIconFallbacks } from "@t3tools/client-runtime/state/project-grouping";
@@ -2073,7 +2073,10 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
         }}
         style={cardStyle}
       >
-        <ProjectColorBar thread={thread} className="bottom-2 left-1 top-2 w-[3px] rounded-full" />
+        <ThreadColorMark
+          thread={thread}
+          barClassName="bottom-2 left-1 top-2 w-[3px] rounded-full"
+        />
         {sidebarPane ? (
           selectableCardContent
         ) : (
@@ -2116,7 +2119,10 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
         }}
         style={slimStyle}
       >
-        <ProjectColorBar thread={thread} className="bottom-2 left-1 top-2 w-[3px] rounded-full" />
+        <ThreadColorMark
+          thread={thread}
+          barClassName="bottom-2 left-1 top-2 w-[3px] rounded-full"
+        />
         <View
           className={cn(
             "flex-row items-center gap-2",

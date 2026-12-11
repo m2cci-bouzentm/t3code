@@ -26,6 +26,7 @@ import {
   threadActionRequiresOperate,
   type ThreadActionMenuId,
 } from "../components/threadActionMenu.logic";
+import { useThreadColorPickerStore } from "../components/sidebar/threadColorPickerStore";
 import { titleRegenerationToast } from "../components/threadTitleRegenerationToast";
 import { stackedThreadToast, toastManager } from "../components/ui/toast";
 import { copyThreadReference } from "../lib/copyThreadReference";
@@ -163,7 +164,7 @@ export function useThreadActionMenu(input: {
         threadCanStartHandoff(thread.handoff) && readCanMoveThreads(threadRef.environmentId),
       canTurnIntoProject: canTurnThreadIntoProject(threadRef),
     });
-    const run = async (action: ThreadActionMenuId) => {
+    const run = async (action: ThreadActionMenuId, anchor: { x: number; y: number }) => {
       const api = readLocalApi();
       if (!api) return;
       if (
@@ -265,6 +266,9 @@ export function useThreadActionMenu(input: {
           return;
         case "rename":
           onStartRename?.();
+          return;
+        case "color":
+          useThreadColorPickerStore.getState().open({ thread, position: anchor });
           return;
         case "regenerate-title": {
           if (isRegeneratingTitle) return;
@@ -401,7 +405,7 @@ export function useThreadActionMenu(input: {
       }
       const clicked = await settlePromise(() => api.contextMenu.show(menu.items, position, source));
       if (clicked._tag === "Failure" || clicked.value === null) return;
-      await menu.run(clicked.value);
+      await menu.run(clicked.value, position);
     })();
   };
 

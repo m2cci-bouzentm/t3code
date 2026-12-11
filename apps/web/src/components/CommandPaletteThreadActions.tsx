@@ -13,6 +13,7 @@ import {
   MessageSquareIcon,
   MessageSquarePlusIcon,
   MonitorUpIcon,
+  PaletteIcon,
   PinIcon,
   PinOffIcon,
   RefreshCwIcon,
@@ -42,6 +43,7 @@ const ICONS: Record<string, LucideIcon> = {
   "message-square": MessageSquareIcon,
   "message-square-plus": MessageSquarePlusIcon,
   "monitor-up": MonitorUpIcon,
+  palette: PaletteIcon,
   pin: PinIcon,
   "pin-off": PinOffIcon,
   "refresh-cw": RefreshCwIcon,
@@ -59,6 +61,11 @@ const SHORTCUTS: Partial<Record<ThreadActionMenuId, KeybindingCommand>> = {
   unpin: "thread.pin",
   "regenerate-title": "thread.regenerateTitle",
 };
+
+/** Where a picker an action opens appears once the palette closes: the top of the window. */
+function paletteAnchor(): { x: number; y: number } {
+  return { x: window.innerWidth / 2 - 108, y: window.innerHeight / 4 };
+}
 
 /** The open thread's menu actions (settle, pin, snooze, archive...) as palette rows. */
 export function useCommandPaletteThreadActions(input: {
@@ -101,7 +108,7 @@ export function useCommandPaletteThreadActions(input: {
       kind: "action",
       ...(shortcutCommand ? { shortcutCommand } : {}),
       ...(item.checked !== undefined ? { checked: item.checked } : {}),
-      run: () => menu.run(item.id),
+      run: () => menu.run(item.id, paletteAnchor()),
     };
   };
 

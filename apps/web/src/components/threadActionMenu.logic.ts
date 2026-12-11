@@ -22,6 +22,7 @@ export type ThreadActionMenuId =
   | "unsnooze"
   | "rename"
   | "regenerate-title"
+  | "color"
   | "mark-unread"
   | "share-guest"
   | "move-workspace"
@@ -248,6 +249,11 @@ export function buildThreadActionMenuItems(
           },
         ]
       : []),
+    {
+      id: "color",
+      label: resolve(msg({ context: "thread color picker" })`Color…`),
+      icon: "palette",
+    },
     ...(state.hasCompletedRun && !state.isRunning
       ? [{ id: "mark-unread" as const, label: resolve(msg("Mark unread")), icon: "mail-open" }]
       : []),

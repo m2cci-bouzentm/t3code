@@ -7,7 +7,7 @@ import { RelativeTime } from "../../components/RelativeTime";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
 import { cn } from "../../lib/cn";
-import { ProjectColorBar } from "./ProjectColorBar";
+import { ThreadColorMark } from "./ThreadColorMark";
 import {
   DONE_STATUS_LABEL,
   STATUS_LABEL_BY_STATUS,
@@ -75,7 +75,7 @@ export function ThreadCard(props: {
       className="mx-4 mb-2 gap-1 overflow-hidden rounded-xl border border-border-subtle bg-card px-4 py-3 active:bg-subtle"
       onPress={() => props.onOpen(thread)}
     >
-      <ProjectColorBar thread={thread} className="bottom-0 left-0 top-0 w-1" />
+      <ThreadColorMark thread={thread} barClassName="bottom-0 left-0 top-0 w-1" />
       <View className="flex-row items-center gap-2">
         <Text className="min-w-0 flex-1 text-xs text-foreground-muted" numberOfLines={1}>
           {props.subtitle}

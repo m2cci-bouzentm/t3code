@@ -17,10 +17,11 @@ import { resolveThreadLastVisitedAt } from "../Sidebar.logic";
 import { resolveThreadTopStatus, TopStatusIcon } from "../sidebar/threadTopStatus";
 import {
   projectColorsByEnvironment,
-  resolveThreadProjectColor,
+  resolveThreadColor,
+  threadColorsByEnvironment,
 } from "@t3tools/client-runtime/state/project-colors";
 import { T, useGT, Var } from "gt-react";
-import { projectColorBarClassName } from "../../projectIconColors";
+import { projectColorBarClassName, threadColorCardClassName } from "../../projectIconColors";
 import { useServerConfigs } from "../../state/entities";
 import { useUiStateStore } from "../../uiStateStore";
 import { snoozeWakeLabel, type SnoozePreset } from "../Sidebar.snooze";
@@ -239,6 +240,7 @@ function ThreadBoardCard(props: {
 }) {
   const { thread, column, project } = props;
   const gt = useGT();
+  const serverConfigs = useServerConfigs();
   const localLastVisitedAt = useUiStateStore(
     (state) =>
       state.threadLastVisitedAtById[
@@ -255,10 +257,10 @@ function ThreadBoardCard(props: {
     },
     gt,
   );
-  const projectColor = resolveThreadProjectColor(
-    thread,
-    projectColorsByEnvironment(useServerConfigs()),
-  );
+  const threadColor = resolveThreadColor(thread, {
+    projectColors: projectColorsByEnvironment(serverConfigs),
+    threadColors: threadColorsByEnvironment(serverConfigs),
+  });
   const moveTargets = THREAD_BOARD_COLUMNS.filter(
     (target) =>
       planThreadBoardMove(thread, target, {
@@ -283,11 +285,15 @@ function ThreadBoardCard(props: {
       onDragEnd={props.onDragEnd}
       className={cn(
         "relative flex shrink-0 cursor-grab flex-col gap-1.5 overflow-hidden rounded-md border bg-card p-2.5 text-sm shadow-xs active:cursor-grabbing",
-        projectColor !== null &&
+        threadColor !== null &&
+          threadColor.style === "bar" &&
           cn(
             "ps-3.5 before:pointer-events-none before:absolute before:inset-y-1.5 before:left-1 before:w-[3px] before:rounded-full before:content-['']",
-            projectColorBarClassName(projectColor),
+            projectColorBarClassName(threadColor.color),
           ),
+        threadColor !== null &&
+          threadColor.style === "card" &&
+          threadColorCardClassName(threadColor.color, false),
       )}
       data-testid="thread-board-card"
     >

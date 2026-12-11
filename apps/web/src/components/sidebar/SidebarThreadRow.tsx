@@ -126,10 +126,11 @@ import {
 } from "../ThreadStatusIndicators";
 import { pickSnoozePreset, resolveSnoozePresets, type SnoozePreset } from "../Sidebar.snooze";
 import { useServerConfigs, useThreadShell } from "../../state/entities";
-import { projectColorBarClassName } from "../../projectIconColors";
+import { projectColorBarClassName, threadColorCardClassName } from "../../projectIconColors";
 import {
   projectColorsByEnvironment,
-  resolveThreadProjectColor,
+  resolveThreadColor,
+  threadColorsByEnvironment,
 } from "@t3tools/client-runtime/state/project-colors";
 import { ProjectFavicon, type ProjectFaviconProject } from "../ProjectFavicon";
 import { ThreadSearchMatchExcerpt } from "../ThreadSearchMatch";
@@ -799,10 +800,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   const threadRef = scopeThreadRef(thread.environmentId, thread.id);
   const threadKey = scopedThreadKey(threadRef);
   const canOperateThread = useEnvironmentScope(thread.environmentId, AuthOrchestrationOperateScope);
-  const projectColor = resolveThreadProjectColor(
-    thread,
-    projectColorsByEnvironment(useServerConfigs()),
-  );
+  const serverConfigs = useServerConfigs();
+  const threadColor = resolveThreadColor(thread, {
+    projectColors: projectColorsByEnvironment(serverConfigs),
+    threadColors: threadColorsByEnvironment(serverConfigs),
+  });
   const canTriageThread = !useEnvironmentScopeDenied(
     thread.environmentId,
     AuthOrchestrationOperateScope,
@@ -1099,11 +1101,17 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     isFileDragOver && !props.isActive && !isSelected && "bg-sidebar-row-hover",
     props.sortable?.isDragging &&
       "bg-sidebar bg-linear-to-b from-sidebar-row-active to-sidebar-row-active text-sidebar-foreground opacity-100 shadow-lg",
-    projectColor !== null &&
+    threadColor !== null &&
+      threadColor.style === "bar" &&
       cn(
         "before:pointer-events-none before:absolute before:inset-y-1.5 before:left-0.5 before:z-20 before:w-[3px] before:rounded-full before:content-['']",
-        projectColorBarClassName(projectColor),
+        projectColorBarClassName(threadColor.color),
       ),
+    threadColor !== null &&
+      threadColor.style === "card" &&
+      !isSelected &&
+      !props.sortable?.isDragging &&
+      threadColorCardClassName(threadColor.color, props.isActive),
   );
   const sortable = props.sortable;
   const sortableRootProps = sortable

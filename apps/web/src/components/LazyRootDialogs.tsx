@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect } from "react";
 
 import { finishCustomSnooze, useCustomSnoozeRequest } from "./customSnoozeDialogStore";
 import { mcpAppDialogRequestAtom } from "./mcp/useInAnotherAppDialogStore";
+import { useThreadColorPickerStore } from "./sidebar/threadColorPickerStore";
 
 const LazyCustomSnoozeDialog = lazy(() =>
   import("./CustomSnoozeDialog").then((module) => ({ default: module.CustomSnoozeDialog })),
@@ -10,6 +11,12 @@ const LazyCustomSnoozeDialog = lazy(() =>
 const LazyUseInAnotherAppDialog = lazy(() =>
   import("./mcp/UseInAnotherAppDialog").then((module) => ({
     default: module.UseInAnotherAppDialog,
+  })),
+);
+
+const LazyThreadColorPopover = lazy(() =>
+  import("./sidebar/ThreadColorPopover").then((module) => ({
+    default: module.ThreadColorPopover,
   })),
 );
 
@@ -32,6 +39,17 @@ export function UseInAnotherAppDialogHost() {
   return (
     <Suspense fallback={null}>
       <LazyUseInAnotherAppDialog requested={request.environmentId} />
+    </Suspense>
+  );
+}
+
+/** Hosted once at the root, so the sidebar, the thread header and Cmd-K can open it. */
+export function ThreadColorPopoverHost() {
+  const isOpen = useThreadColorPickerStore((state) => state.target !== null);
+  if (!isOpen) return null;
+  return (
+    <Suspense fallback={null}>
+      <LazyThreadColorPopover />
     </Suspense>
   );
 }

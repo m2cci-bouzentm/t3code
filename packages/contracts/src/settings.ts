@@ -1448,6 +1448,17 @@ export const CloudSpeechCredentials = Schema.Struct({
   elevenlabs: CloudSpeechCredential,
 });
 
+/** How a thread row shows its own color: a bar on its left edge, or the whole row tinted. */
+export const ThreadColorStyle = Schema.Literals(["bar", "card"]);
+export type ThreadColorStyle = typeof ThreadColorStyle.Type;
+
+/** A thread's own color, shown in thread lists in place of its project's color. */
+export const ThreadColor = Schema.Struct({
+  color: ProjectIconColor,
+  style: ThreadColorStyle,
+});
+export type ThreadColor = typeof ThreadColor.Type;
+
 export const ServerSettings = Schema.Struct({
   // Null means unmigrated; empty is authoritative and must not resurrect cleared preferences.
   favorites: Schema.NullOr(ModelFavorites).pipe(Schema.withDecodingDefault(Effect.succeed(null))),
@@ -1562,6 +1573,10 @@ export const ServerSettings = Schema.Struct({
   ),
   /** The color of each project's threads in thread lists. A client sets it on every machine's copy of a project. */
   projectColors: Schema.Record(ProjectId, ProjectIconColor).pipe(
+    Schema.withDecodingDefault(Effect.succeed({})),
+  ),
+  /** Threads with their own color in thread lists, in place of their project's color. */
+  threadColors: Schema.Record(ThreadId, ThreadColor).pipe(
     Schema.withDecodingDefault(Effect.succeed({})),
   ),
   /** Clients hide threads with these tags while `hideTaggedThreads` is on. Bad entries drop alone, so a hand edit cannot reset settings. */
@@ -2273,6 +2288,7 @@ export const ServerSettingsPatch = Schema.Struct({
   snoozeLimitedThreads: Schema.optionalKey(Schema.Boolean),
   snoozePresets: Schema.optionalKey(SnoozePresetSettings),
   projectColors: Schema.optionalKey(Schema.Record(ProjectId, ProjectIconColor)),
+  threadColors: Schema.optionalKey(Schema.Record(ThreadId, ThreadColor)),
   hiddenThreadTags: Schema.optionalKey(Schema.Array(Schema.String)),
   hideTaggedThreads: Schema.optionalKey(Schema.Boolean),
   guestSharingEnabled: Schema.optionalKey(Schema.Boolean),

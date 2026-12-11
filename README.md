@@ -14,6 +14,8 @@ The upstream README is kept as [README.upstream.md](./README.upstream.md).
 - **Jump hints**: shown on the left of sidebar rows, they stay while any modifier is held (Karabiner remaps included).
 - **Alphabetical project order**: a sidebar sort option, so project folders keep their places.
 - **Project colors**: a color per project, on its threads in the sidebar, on the board and on the phone.
+- **Thread colors**: a thread's own color ("Color…" in its menu) replaces its project's, as a left bar or a tinted card.
+  Saved on the thread's machine; the phone shows it too.
 - **Kanban board**: threads and tickets in Backlog, Ready, Open, Snoozed, Settled columns, 25 cards per column.
   Filters, a quick project filter and card order; archive and delete ask for confirmation.
 - **Snooze**: snooze a thread from its board card; the card shows its wake time and the sidebar lists it in Snoozed.

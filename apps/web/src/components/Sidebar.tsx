@@ -304,6 +304,7 @@ import {
   sidebarFolderRowId,
 } from "./sidebar/SidebarProjectFolderHeader";
 import { ProjectColorPopover, type ProjectColorTarget } from "./sidebar/ProjectColorPopover";
+import { useThreadColorPickerStore } from "./sidebar/threadColorPickerStore";
 import {
   SidebarDragBoundary,
   SidebarSectionHeader,
@@ -3060,6 +3061,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           }
           case "rename":
             startThreadRename(threadRef, thread.title);
+            return;
+          case "color":
+            useThreadColorPickerStore.getState().open({ thread, position });
             return;
           case "share-guest":
             openGuestShareDialog(threadRef);
