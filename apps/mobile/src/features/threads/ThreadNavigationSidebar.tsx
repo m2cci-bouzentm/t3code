@@ -1,3 +1,4 @@
+import { createListedThreadGroupsCache } from "@t3tools/client-runtime/state/thread-groups";
 import { useGT, useMessages } from "gt-react-native";
 import { useActiveNewTask } from "../../state/active-new-task";
 import { ThreadUndoNotice } from "../home/ThreadUndoNotice";
@@ -88,6 +89,7 @@ import { WorkspaceSidebarColumn } from "../layout/workspace/WorkspaceSidebarColu
 import { useThreadRowLayout } from "./thread-row-layout";
 import {
   renderThreadListV2ProjectFolderRow,
+  ThreadListV2GroupHeader,
   ThreadListV2PendingRow,
   ThreadListV2Row,
   ThreadListV2SettledShelfHeader,
@@ -217,7 +219,11 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
   const { confirmDeletePendingTask } = usePendingTaskListActions((params) =>
     selectDetail({ name: "Thread", params }),
   );
-  const environments = homeListFilterEnvironments(workspaceEnvironments);
+  const listEnvironments = useAtomValue(threadListEnvironmentsAtom);
+  const environments = homeListFilterEnvironments(
+    workspaceEnvironments,
+    listEnvironments.machineByEnvironmentId,
+  );
   const availableEnvironmentIds = new Set(
     environments.map((environment) => environment.environmentId),
   );
@@ -329,11 +335,15 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     workingShelfExpanded,
     boringSidebarEnabled,
     collapsedProjectFolderKeys,
+    toggledGroupKeys,
+    toggleThreadGroup,
     toggleSettledShelf,
     toggleSnoozedShelf,
     toggleWorkingShelf,
     toggleProjectFolder,
   } = useThreadListV2ShelfPreferences();
+  const [readListedThreadGroups] = useState(createListedThreadGroupsCache);
+  const listedThreadGroups = readListedThreadGroups(launchingThreads);
   const {
     projectFolders,
     scopeByKey: folderScopeByKey,
@@ -350,7 +360,6 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     projectSortOrder,
   });
   const now = useThreadListNow(threads);
-  const listEnvironments = useAtomValue(threadListEnvironmentsAtom);
   const {
     providersByEnvironmentId,
     machineByEnvironmentId,
@@ -399,6 +408,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     snoozedShelfExpanded,
     settledShelfExpanded,
     selectedThreadKey,
+    toggledGroupKeys,
   });
   const visibleThreads = threadListV2Items.flatMap((item) =>
     item.type === "v2-thread" ? [item.item.thread] : [],
@@ -530,6 +540,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     rowPermissionsByEnvironmentId,
     threadSearchMatchByKey,
     rowLayout,
+    listedThreadGroups,
   };
   useThreadJumpShortcuts(threadListV2Items, handleSelectThread, props.onOpenPendingTask);
   const sidebarItemsAreEqual = (previous: SidebarListItem, item: SidebarListItem): boolean => {
@@ -599,6 +610,11 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
             onNewThreadOnBranch={props.onNewThreadOnBranch}
             thread={thread}
             variant={item.item.variant}
+            outline={item.item.outline}
+            groupEnd={item.item.groupEnd}
+            groupActive={item.item.groupActive}
+            canGroupThreads={rowPermissions.canGroupThreads}
+            threadGroups={listedThreadGroups}
             hasQueuedMessages={item.hasQueuedMessages}
             snoozed={item.item.snoozed}
             pinned={item.item.pinned}
@@ -674,6 +690,18 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
           />
         );
       }
+      case "v2-group":
+        return (
+          <ThreadListV2GroupHeader
+            heading={item.heading}
+            sharedWakeLabelText={item.sharedWakeLabelText}
+            canEdit={item.heading.environmentIds.every(
+              (id) => rowPermissionsByEnvironmentId.get(id)?.canOperateThread === true,
+            )}
+            onToggle={toggleThreadGroup}
+            pane="sidebar"
+          />
+        );
       case "v2-project-folder":
       case "v2-project-folder-more":
         return renderThreadListV2ProjectFolderRow({
