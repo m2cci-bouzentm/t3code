@@ -1,7 +1,10 @@
-import type {
-  OrchestrationV2ImportedHistoryMessage,
-  OrchestrationV2ThreadTranscript,
-  RunId,
+import {
+  isProviderAvailable,
+  type ModelSelection,
+  type OrchestrationV2ThreadTranscript,
+  type OrchestrationV2TurnItem,
+  type RunId,
+  type ServerProvider,
 } from "@t3tools/contracts";
 
 /** The thread as it was when the run ended: the rows after that run are left out. */
@@ -13,20 +16,27 @@ export function threadTranscriptThroughRun(
   return { ...transcript, items: transcript.items.slice(0, lastRow + 1) };
 }
 
-/** The conversation of the thread: what the user and the agent said, and the reasoning. */
+/** Every item of the thread; the machine the fork goes to keeps the ones it can use. */
 export function importedHistoryFromTranscript(
   transcript: OrchestrationV2ThreadTranscript,
-): OrchestrationV2ImportedHistoryMessage[] {
-  return transcript.items.flatMap(({ item }): OrchestrationV2ImportedHistoryMessage[] => {
-    if (item.type === "user_message") {
-      return [{ role: "user", text: item.text, createdAt: item.updatedAt }];
-    }
-    if (item.type === "assistant_message") {
-      return [{ role: "assistant", text: item.text, createdAt: item.updatedAt }];
-    }
-    if (item.type === "reasoning") {
-      return [{ role: "reasoning", text: item.text, createdAt: item.updatedAt }];
-    }
-    return [];
-  });
+): OrchestrationV2TurnItem[] {
+  return transcript.items.map(({ item }) => item);
+}
+
+/**
+ * The fork keeps the source thread's model, like a fork on the same machine, when the fork's
+ * machine runs that provider; otherwise it takes that machine's default.
+ */
+export function forkModelSelection(
+  targetProviders: ReadonlyArray<ServerProvider>,
+  source: ModelSelection,
+  targetDefault: ModelSelection,
+): ModelSelection {
+  const runsSourceProvider = targetProviders.some(
+    (provider) =>
+      provider.instanceId === source.instanceId &&
+      provider.enabled &&
+      isProviderAvailable(provider),
+  );
+  return runsSourceProvider ? source : targetDefault;
 }

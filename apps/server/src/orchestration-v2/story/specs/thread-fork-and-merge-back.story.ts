@@ -1,4 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
+import { MessageId, RunId, ThreadId, TurnItemId } from "@t3tools/contracts";
+import * as DateTime from "effect/DateTime";
 
 import { Provider, Story, Thread } from "../Story.ts";
 
@@ -65,6 +67,67 @@ describe("Spec: Thread Fork, Side Chats & Merge Back", () => {
       );
     },
   );
+
+  it.effect("starts a fork from another machine with the source's commands and answers", () => {
+    const fork = Thread.ref("machine-fork");
+    const sourceThreadId = ThreadId.make("thread:other-machine-source");
+    const at = DateTime.makeUnsafe("2026-12-14T10:00:00.000Z");
+    const sourceItem = (id: string) => ({
+      id: TurnItemId.make(`source:${id}`),
+      threadId: sourceThreadId,
+      runId: RunId.make("run:other-machine-source:1"),
+      nodeId: null,
+      providerThreadId: null,
+      providerTurnId: null,
+      nativeItemRef: null,
+      parentItemId: null,
+      ordinal: 1,
+      status: "completed" as const,
+      title: null,
+      startedAt: at,
+      completedAt: at,
+      updatedAt: at,
+    });
+    return story(
+      Story.when(
+        Thread.create(fork, {
+          importedHistory: [
+            {
+              ...sourceItem("user"),
+              type: "user_message",
+              createdBy: "user",
+              creationSource: "web",
+              messageId: MessageId.make("source:user-message"),
+              inputIntent: "turn_start",
+              text: "Find the failing test",
+              attachments: [],
+            },
+            {
+              ...sourceItem("command"),
+              type: "command_execution",
+              input: "bun test loop",
+              output: "LOOP_TEST_FAILED_7",
+              exitCode: 1,
+            },
+            {
+              ...sourceItem("assistant"),
+              type: "assistant_message",
+              messageId: MessageId.make("source:assistant-message"),
+              text: "The loop test fails",
+              streaming: false,
+            },
+          ],
+        }),
+      ),
+      Story.when(Thread.send(fork, "fix it")),
+      Story.turnStarts(
+        fork,
+        /Find the failing test[\s\S]*bun test loop[\s\S]*LOOP_TEST_FAILED_7[\s\S]*The loop test fails[\s\S]*fix it/,
+      ),
+      Story.emit(Provider.turnCompleted(fork)),
+      Story.runs(fork, ["completed"]),
+    );
+  });
 
   it.effect("leaves PR watching on the parent when a thread is forked", () => {
     const parent = Thread.ref("fork-pr-parent");

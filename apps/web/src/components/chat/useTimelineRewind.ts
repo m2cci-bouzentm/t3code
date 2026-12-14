@@ -22,9 +22,9 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import { readLocalApi } from "../../localApi";
 import { findRevertCheckpoint } from "@t3tools/client-runtime/state/thread-checkpoints";
-import { type ChatMessage, DEFAULT_INTERACTION_MODE } from "../../types";
+import type { ChatMessage } from "../../types";
 import { newThreadId } from "~/lib/utils";
-import { resolveNewThreadDefaults } from "~/lib/newThreadDefaults";
+import { resolveMachineForkDefaults } from "~/lib/newThreadDefaults";
 import {
   importedHistoryFromTranscript,
   threadTranscriptThroughRun,
@@ -297,7 +297,7 @@ export function useTimelineRewind(input: TimelineRewindInput) {
         ? await openScratchProject(target.environmentId, "Could not fork without a project")
         : readProject(scopeProjectRef(target.environmentId, target.projectId));
     if (project === null) return;
-    const defaults = resolveNewThreadDefaults(project);
+    const defaults = resolveMachineForkDefaults(project, activeThread);
     if (defaults === null) {
       setThreadError(
         activeThread.id,
@@ -314,7 +314,7 @@ export function useTimelineRewind(input: TimelineRewindInput) {
         title: `${activeThread.title} fork`,
         modelSelection: defaults.modelSelection,
         runtimeMode: defaults.runtimeMode,
-        interactionMode: DEFAULT_INTERACTION_MODE,
+        interactionMode: defaults.interactionMode,
         branch: null,
         worktreePath: null,
         importedHistory: importedHistoryFromTranscript(

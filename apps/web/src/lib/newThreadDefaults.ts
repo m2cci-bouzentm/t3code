@@ -1,4 +1,8 @@
-import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
+import type {
+  EnvironmentProject,
+  EnvironmentThreadShell,
+} from "@t3tools/client-runtime/state/shell";
+import { forkModelSelection } from "@t3tools/client-runtime/state/thread-imported-history";
 import type { ModelSelection, RuntimeMode } from "@t3tools/contracts";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 
@@ -36,4 +40,28 @@ export function resolveNewThreadDefaults(
   );
   if (modelSelection === null) return null;
   return { modelSelection, runtimeMode };
+}
+
+/**
+ * The model and modes a fork on another machine starts with: the source thread's, like a fork on
+ * the same machine, with that machine's default model when it does not run the source's provider.
+ */
+export function resolveMachineForkDefaults(
+  project: Parameters<typeof resolveNewThreadDefaults>[0],
+  source: Pick<EnvironmentThreadShell, "modelSelection" | "runtimeMode" | "interactionMode">,
+) {
+  const defaults = resolveNewThreadDefaults(project);
+  if (defaults === null) return null;
+  const providers = appAtomRegistry
+    .get(environmentPresentations.providersByEnvironmentAtom)
+    .get(project.environmentId);
+  return {
+    modelSelection: forkModelSelection(
+      providers ?? [],
+      source.modelSelection,
+      defaults.modelSelection,
+    ),
+    runtimeMode: source.runtimeMode,
+    interactionMode: source.interactionMode,
+  };
 }

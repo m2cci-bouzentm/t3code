@@ -14,7 +14,6 @@ import type {
   EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/shell";
 import {
-  DEFAULT_PROVIDER_INTERACTION_MODE,
   ThreadId,
   type EnvironmentId,
   type RunId,
@@ -38,7 +37,7 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { useHomeListOptions } from "../home/home-list-options";
 import { buildHomeProjectScopes } from "../home/homeThreadList";
 import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspaceDetail";
-import { resolveNewThreadDefaults } from "./newThreadDefaults";
+import { resolveMachineForkDefaults } from "./newThreadDefaults";
 import { waitForThreadShell } from "./threadForkNavigation";
 
 /** A machine other than the thread's. Without a copy of the project, a fork has no project. */
@@ -144,6 +143,7 @@ export function useForkToMachine(source: {
   };
 
   const fork = async (machine: ForkMachine, runId: RunId, title: string): Promise<void> => {
+    if (thread === null) return;
     const transcript = await loadTranscript({
       environmentId: source.environmentId,
       input: { threadId: source.threadId },
@@ -159,7 +159,7 @@ export function useForkToMachine(source: {
     }
     const project = machine.project ?? (await openScratchProject(machine));
     if (project === null) return;
-    const defaults = resolveNewThreadDefaults(project);
+    const defaults = resolveMachineForkDefaults(project, thread);
     if (defaults === null) {
       Dialog.alert(
         gt`Fork not created`,
@@ -176,7 +176,7 @@ export function useForkToMachine(source: {
         title,
         modelSelection: defaults.modelSelection,
         runtimeMode: defaults.runtimeMode,
-        interactionMode: DEFAULT_PROVIDER_INTERACTION_MODE,
+        interactionMode: defaults.interactionMode,
         branch: null,
         worktreePath: null,
         importedHistory: importedHistoryFromTranscript(

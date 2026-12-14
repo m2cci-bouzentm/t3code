@@ -114,15 +114,6 @@ export type OrchestrationV2CreationSource = typeof OrchestrationV2CreationSource
 export const OrchestrationV2ThreadHistoryOrigin = Schema.Literals(["native", "v1_import"]);
 export type OrchestrationV2ThreadHistoryOrigin = typeof OrchestrationV2ThreadHistoryOrigin.Type;
 
-/** One message of the conversation that a new thread copies from a thread on another machine. */
-export const OrchestrationV2ImportedHistoryMessage = Schema.Struct({
-  role: Schema.Literals(["user", "assistant", "reasoning"]),
-  text: Schema.String,
-  createdAt: Schema.DateTimeUtc,
-});
-export type OrchestrationV2ImportedHistoryMessage =
-  typeof OrchestrationV2ImportedHistoryMessage.Type;
-
 const OrchestrationV2CreationFields = {
   createdBy: OrchestrationV2Actor,
   creationSource: OrchestrationV2CreationSource,
@@ -3517,8 +3508,11 @@ export const OrchestrationV2Command = Schema.Union([
         metadata: Schema.optional(OrchestrationV2ProviderThreadNativeMetadata),
       }),
     ),
-    /** The conversation this thread starts from, when it is a fork of a thread on another machine. */
-    importedHistory: Schema.optional(Schema.Array(OrchestrationV2ImportedHistoryMessage)),
+    /**
+     * The items of a thread on another machine that this fork starts from. The server keeps the
+     * ones that make sense without that machine.
+     */
+    importedHistory: Schema.optional(Schema.Array(OrchestrationV2TurnItem)),
     /**
      * Only the server sets this. The thread and its first run commit together, so no client sees
      * the thread idle before its run exists. The run waits for `workspaceStrategy` when given one.

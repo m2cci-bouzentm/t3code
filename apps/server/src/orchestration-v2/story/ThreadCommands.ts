@@ -8,6 +8,7 @@ import {
   type OrchestrationV2Notification,
   type OrchestrationV2StoredEvent,
   type OrchestrationV2ThreadProjection,
+  type OrchestrationV2TurnItem,
   type ProjectId,
   type ProviderApprovalDecision,
   type ProviderInteractionMode,
@@ -151,6 +152,7 @@ export const Thread = {
       readonly interactionMode?: ProviderInteractionMode;
       readonly branch?: string;
       readonly worktreePath?: string;
+      readonly importedHistory?: ReadonlyArray<OrchestrationV2TurnItem>;
     } = {},
   ): CommandBuilder => ({
     _tag: "CommandBuilder",
@@ -170,6 +172,9 @@ export const Thread = {
         worktreePath: options.worktreePath ?? null,
         createdBy: "user",
         creationSource: "web",
+        ...(options.importedHistory === undefined
+          ? {}
+          : { importedHistory: options.importedHistory }),
       }),
   }),
 

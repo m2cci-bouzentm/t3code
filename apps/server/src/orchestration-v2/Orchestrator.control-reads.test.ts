@@ -2339,12 +2339,30 @@ it.effect("explicit settle clears snooze atomically and stays idempotent after r
   }).pipe(Effect.provide(layerTest)),
 );
 
-it.effect("a thread created with imported history shows it as rows of no run", () =>
+it.effect("a fork from another machine copies its finished items as rows of no run", () =>
   Effect.gen(function* () {
     const orchestrator = yield* Orchestrator.OrchestratorV2;
     const projections = yield* ProjectionStore.ProjectionStoreV2;
     const threadId = ThreadId.make("thread:imported-history");
+    const sourceThreadId = ThreadId.make("thread:other-machine-source");
+    const sourceRunId = RunId.make("run:other-machine-source:1");
     const saidAt = yield* DateTime.now;
+    const sourceItem = (id: string, status: "completed" | "running" = "completed") => ({
+      id: TurnItemId.make(`source:${id}`),
+      threadId: sourceThreadId,
+      runId: sourceRunId,
+      nodeId: null,
+      providerThreadId: ProviderThreadId.make("provider-thread:other-machine-source"),
+      providerTurnId: null,
+      nativeItemRef: null,
+      parentItemId: null,
+      ordinal: 1,
+      status,
+      title: null,
+      startedAt: saidAt,
+      completedAt: saidAt,
+      updatedAt: saidAt,
+    });
     yield* orchestrator.dispatch({
       type: "thread.create",
       commandId: CommandId.make("create-imported-history"),
@@ -2359,22 +2377,66 @@ it.effect("a thread created with imported history shows it as rows of no run", (
       createdBy: "user",
       creationSource: "web",
       importedHistory: [
-        { role: "user", text: "Find the bug", createdAt: saidAt },
-        { role: "reasoning", text: "The loop ends early", createdAt: saidAt },
-        { role: "assistant", text: "The bug is in the loop", createdAt: saidAt },
+        {
+          ...sourceItem("user"),
+          type: "user_message",
+          createdBy: "user",
+          creationSource: "web",
+          messageId: MessageId.make("source:user-message"),
+          inputIntent: "turn_start",
+          text: "Find the bug",
+          attachments: [],
+        },
+        {
+          ...sourceItem("reasoning"),
+          type: "reasoning",
+          text: "The loop ends early",
+          streaming: false,
+        },
+        {
+          ...sourceItem("command"),
+          type: "command_execution",
+          input: "bun test loop",
+          output: "1 failed",
+          exitCode: 1,
+        },
+        { ...sourceItem("still-running", "running"), type: "command_execution", input: "bun dev" },
+        {
+          ...sourceItem("approval"),
+          type: "approval_request",
+          requestId: RuntimeRequestId.make("source:approval"),
+          requestKind: "command",
+        },
+        {
+          ...sourceItem("edit"),
+          parentItemId: TurnItemId.make("source:command"),
+          type: "file_change",
+          fileName: "src/loop.ts",
+        },
+        {
+          ...sourceItem("assistant"),
+          type: "assistant_message",
+          messageId: MessageId.make("source:assistant-message"),
+          text: "The bug is in the loop",
+          streaming: false,
+        },
       ],
     });
 
     const projection = yield* projections.getThreadProjection(threadId);
     assert.equal(projection.thread.historyOrigin, "v1_import");
     assert.deepEqual(
-      projection.visibleTurnItems.map(({ item }) => [item.type, item.runId]),
+      projection.visibleTurnItems.map(({ item }) => [item.type, item.runId, item.threadId]),
       [
-        ["user_message", null],
-        ["reasoning", null],
-        ["assistant_message", null],
+        ["user_message", null, threadId],
+        ["reasoning", null, threadId],
+        ["command_execution", null, threadId],
+        ["file_change", null, threadId],
+        ["assistant_message", null, threadId],
       ],
     );
+    const [, , command, edit] = projection.visibleTurnItems.map(({ item }) => item);
+    assert.equal(edit?.parentItemId, command?.id);
     assert.deepEqual(
       projection.messages.map((message) => [message.role, message.text]),
       [

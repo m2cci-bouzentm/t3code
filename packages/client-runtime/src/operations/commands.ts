@@ -15,7 +15,7 @@ import {
   type NodeId,
   type OrchestrationV2Command,
   type OrchestrationV2CreationSource,
-  type OrchestrationV2ImportedHistoryMessage,
+  type OrchestrationV2TurnItem,
   type OrchestrationV2GetThreadProjectionInput,
   type PlanId,
   type ProjectId,
@@ -109,7 +109,7 @@ export interface CreateThreadInput extends CommandMetadata {
   readonly branch: string | null;
   readonly worktreePath: string | null;
   /** The conversation the thread starts from, when it is a fork of a thread on another machine. */
-  readonly importedHistory?: ReadonlyArray<OrchestrationV2ImportedHistoryMessage>;
+  readonly importedHistory?: ReadonlyArray<OrchestrationV2TurnItem>;
 }
 
 export interface ThreadCommandInput extends CommandMetadata {
