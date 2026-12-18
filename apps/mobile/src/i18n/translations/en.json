@@ -13939,5 +13939,18 @@
   ],
   "c868b348e6b2f4b0": "Remove from queue",
   "a8edc9a3b31cf829": "Remove from queue?",
-  "eaf3beb8101eccd9": "None selected"
+  "eaf3beb8101eccd9": "None selected",
+  "6882a996f86c1b0f": [["count", "plural", { "other": ["and ", ["count"], " more"] }]],
+  "519f1bad599427b9": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Also moves ", ["count"], " untracked path"],
+        "other": ["Also moves ", ["count"], " untracked paths"]
+      }
+    ]
+  ],
+  "0c094e04985bf658": "They are not in Git, so only this checkout has them. Commit, ignore or delete any that should stay here.",
+  "a3c94810b6fc5e17": "They are not in Git, so only this checkout has them. Commit, ignore or delete any that should stay here."
 }

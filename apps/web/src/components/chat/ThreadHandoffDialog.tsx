@@ -28,6 +28,7 @@ import {
 } from "../ui/dialog";
 import { Radio, RadioGroup } from "../ui/radio-group";
 import { Spinner } from "../ui/spinner";
+import { HandoffUntrackedNotice } from "./HandoffUntrackedNotice";
 import { useHandoffProject } from "./useHandoffProject";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 
@@ -173,6 +174,9 @@ function ThreadHandoffDialog({
             </RadioGroup>
           )}
           {project.picker}
+          {targets.data !== null && targets.data.options.length > 0 && (
+            <HandoffUntrackedNotice untracked={targets.data.untracked} />
+          )}
         </DialogPanel>
         <DialogFooter>
           <Button variant="outline" size="sm" onClick={onClose}>

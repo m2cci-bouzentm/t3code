@@ -23449,5 +23449,17 @@
   "f706aecb14cff5d5": ["Entrada: ", ["tokens"], ", ", ["cached"], " em cache"],
   "4dfea773d58f15a8": ["Entrada: ", ["tokens"]],
   "a9de1f058a7e1f55": ["Saída: ", ["tokens"]],
-  "eaf3beb8101eccd9": "Nenhuma opção selecionada"
+  "eaf3beb8101eccd9": "Nenhuma opção selecionada",
+  "6882a996f86c1b0f": [["count", "plural", { "other": ["e mais ", ["count"]] }]],
+  "519f1bad599427b9": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Também move ", ["count"], " caminho não rastreado"],
+        "other": ["Também move ", ["count"], " caminhos não rastreados"]
+      }
+    ]
+  ],
+  "0c094e04985bf658": "Eles não estão no Git, então só este checkout os tem. Faça commit, ignore ou exclua os que devem ficar aqui."
 }

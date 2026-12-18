@@ -39,6 +39,7 @@ import { useEnvironmentScope } from "../../state/session";
 import { threadHandoffEnvironment, useCanMoveThreads } from "../../state/threadHandoff";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { threadHasQueuedMessages, useQueuedThreadKeys } from "../../state/use-thread-outbox";
+import { HandoffUntrackedNotice } from "./HandoffUntrackedNotice";
 import { useHandoffProject } from "./useHandoffProject";
 import { LINK_ACCESS_CHOICES } from "./LinkRequestCard";
 
@@ -287,6 +288,7 @@ function PendingHandoffRequest(props: {
         </>
       ) : null}
       {project.picker}
+      {targets.data !== null && <HandoffUntrackedNotice untracked={targets.data.untracked} />}
       {needsProject && project.picker === null && project.clone === undefined ? (
         <Text className="font-sans text-xs text-foreground-muted">
           {chosen?.reason ?? gt`No project is available on this machine.`}

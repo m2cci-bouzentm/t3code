@@ -14203,5 +14203,18 @@
   ],
   "c868b348e6b2f4b0": "Aus Warteschlange entfernen",
   "a8edc9a3b31cf829": "Aus Warteschlange entfernen?",
-  "eaf3beb8101eccd9": "Nichts ausgewählt"
+  "eaf3beb8101eccd9": "Nichts ausgewählt",
+  "6882a996f86c1b0f": [["count", "plural", { "other": ["und ", ["count"], " weitere"] }]],
+  "519f1bad599427b9": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Verschiebt auch ", ["count"], " nicht versionierten Pfad"],
+        "other": ["Verschiebt auch ", ["count"], " nicht versionierte Pfade"]
+      }
+    ]
+  ],
+  "0c094e04985bf658": "Sie sind nicht in Git, nur dieser Checkout hat sie. Committe, ignoriere oder lösche alle, die hier bleiben sollen.",
+  "a3c94810b6fc5e17": "Sie sind nicht in Git, nur dieser Checkout hat sie. Committe, ignoriere oder lösche alle, die hier bleiben sollen."
 }

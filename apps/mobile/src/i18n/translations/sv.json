@@ -14023,5 +14023,18 @@
   ],
   "c868b348e6b2f4b0": "Ta bort från kön",
   "a8edc9a3b31cf829": "Ta bort från kön?",
-  "eaf3beb8101eccd9": "Inget valt"
+  "eaf3beb8101eccd9": "Inget valt",
+  "6882a996f86c1b0f": [["count", "plural", { "other": ["och ", ["count"], " till"] }]],
+  "519f1bad599427b9": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Flyttar även ", ["count"], " ospårad sökväg"],
+        "other": ["Flyttar även ", ["count"], " ospårade sökvägar"]
+      }
+    ]
+  ],
+  "0c094e04985bf658": "De finns inte i Git, så bara den här utcheckningen har dem. Committa, ignorera eller ta bort de som ska stanna här.",
+  "a3c94810b6fc5e17": "De finns inte i Git, så bara den här utcheckningen har dem. Committa, ignorera eller ta bort de som ska stanna här."
 }

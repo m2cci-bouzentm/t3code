@@ -2,6 +2,7 @@ import {
   MAX_HANDOFF_SUBAGENT_BRANCHES,
   T3_PROJECT_FILE_NAME,
   VcsProcessTimeoutError,
+  type ThreadHandoffUntracked,
   type WorktreeSubmodules,
 } from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
@@ -166,6 +167,14 @@ export class HandoffGit extends Context.Service<
     /** Whether `cwd` is a git checkout with a commit, which `pack` needs. */
     readonly canPack: (cwd: string) => Effect.Effect<boolean>;
     /**
+     * The untracked, not ignored paths `pack` would carry from `cwd`'s whole checkout, wholly
+     * untracked folders as one path: the first `limit` and the count.
+     */
+    readonly untracked: (
+      cwd: string,
+      limit: number,
+    ) => Effect.Effect<ThreadHandoffUntracked, HandoffGitError>;
+    /**
      * Packages `cwd`'s branch and working tree into a bundle in `outDir`. Refuses when a
      * separate repository among `trackedFolders` has uncommitted changes the bundle leaves behind.
      */
@@ -204,6 +213,20 @@ export class HandoffGit extends Context.Service<
     >;
   }
 >()("t3/peer/handoff/HandoffGit") {}
+
+const UNTRACKED_LS_FILES_ARGS = [
+  "ls-files",
+  "--others",
+  "--exclude-standard",
+  "--directory",
+  "--no-empty-directory",
+  "-z",
+];
+
+const firstUntracked = (lsFilesOutput: string, limit: number): ThreadHandoffUntracked => {
+  const paths = lsFilesOutput.split("\0").filter((entry) => entry !== "");
+  return { paths: paths.slice(0, limit), total: paths.length };
+};
 
 const IDENTITY = {
   GIT_AUTHOR_NAME: "T3 Code",
@@ -1339,6 +1362,15 @@ const make = Effect.gen(function* () {
   const canPack: HandoffGit["Service"]["canPack"] = (cwd) =>
     ok(cwd, ["rev-parse", "--verify", "HEAD"]).pipe(Effect.orElseSucceed(() => false));
 
+  const untracked: HandoffGit["Service"]["untracked"] = Effect.fn("HandoffGit.untracked")(
+    function* (cwd, limit) {
+      // WHY: `pack` snapshots the whole checkout from its top level, not only `cwd`.
+      const topLevel = yield* outPath(cwd, ["rev-parse", "--show-toplevel"]);
+      const listed = yield* git(topLevel, UNTRACKED_LS_FILES_ARGS);
+      return firstUntracked(listed.stdout, limit);
+    },
+  );
+
   const pack: HandoffGit["Service"]["pack"] = Effect.fn("HandoffGit.pack")(function* (input) {
     if (!(yield* canPack(input.cwd))) {
       return yield* new HandoffNotARepositoryError({ cwd: input.cwd });
@@ -2335,7 +2367,7 @@ const make = Effect.gen(function* () {
     );
   });
 
-  return HandoffGit.of({ canPack, pack, apply });
+  return HandoffGit.of({ canPack, untracked, pack, apply });
 });
 
 export const layer = Layer.effect(HandoffGit, make);

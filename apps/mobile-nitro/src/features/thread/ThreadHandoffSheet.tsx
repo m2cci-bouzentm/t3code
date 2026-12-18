@@ -26,6 +26,7 @@ import { Pressable } from "../../ui/Pressable.tsx";
 import { ScrollPage } from "../../ui/ScrollPage.tsx";
 import { useTheme } from "../../ui/theme.ts";
 import { impactHaptic } from "../../ui/uikit.ts";
+import { HandoffUntrackedNotice } from "./HandoffUntrackedNotice.tsx";
 import { useHandoffProject } from "./useHandoffProject.tsx";
 
 /**
@@ -122,50 +123,53 @@ export function ThreadHandoffSheet() {
           {m(msg("This machine has no linked machines. Link one in Settings on desktop or web."))}
         </Text>
       ) : (
-        <GroupedSection>
-          {options.map((option) => {
-            const disabled =
-              (option.reason !== null && !option.projectSelectionRequired) ||
-              starting !== null ||
-              outboxWaiting;
-            const selected = picked === option.environmentId;
-            return (
-              <Pressable
-                key={option.environmentId}
-                onPress={() => {
-                  if (disabled) return;
-                  if (option.projectSelectionRequired) setPicked(option.environmentId);
-                  else void choose(option.environmentId);
-                }}
-                layout={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 12,
-                  minHeight: 54,
-                  paddingLeft: 16,
-                  paddingRight: 16,
-                  paddingTop: 12,
-                  paddingBottom: 12,
-                }}
-                style={{ opacity: disabled ? 0.5 : 1 }}
-              >
-                <View layout={{ flex: 1, gap: 2 }}>
-                  <Text fontSize={16} fontWeight="bold" color={theme.foreground}>
-                    {starting === option.environmentId
-                      ? m(msg`Moving to ${{ machine: option.label }}…`)
-                      : option.label}
-                  </Text>
-                  {option.reason === null ? null : (
-                    <Text fontSize={12} color={theme.muted}>
-                      {option.reason}
+        <>
+          <HandoffUntrackedNotice untracked={targetsData.untracked} />
+          <GroupedSection>
+            {options.map((option) => {
+              const disabled =
+                (option.reason !== null && !option.projectSelectionRequired) ||
+                starting !== null ||
+                outboxWaiting;
+              const selected = picked === option.environmentId;
+              return (
+                <Pressable
+                  key={option.environmentId}
+                  onPress={() => {
+                    if (disabled) return;
+                    if (option.projectSelectionRequired) setPicked(option.environmentId);
+                    else void choose(option.environmentId);
+                  }}
+                  layout={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 12,
+                    minHeight: 54,
+                    paddingLeft: 16,
+                    paddingRight: 16,
+                    paddingTop: 12,
+                    paddingBottom: 12,
+                  }}
+                  style={{ opacity: disabled ? 0.5 : 1 }}
+                >
+                  <View layout={{ flex: 1, gap: 2 }}>
+                    <Text fontSize={16} fontWeight="bold" color={theme.foreground}>
+                      {starting === option.environmentId
+                        ? m(msg`Moving to ${{ machine: option.label }}…`)
+                        : option.label}
                     </Text>
-                  )}
-                </View>
-                {selected ? <Icon name="checkmark" size={16} color={theme.primary} /> : null}
-              </Pressable>
-            );
-          })}
-        </GroupedSection>
+                    {option.reason === null ? null : (
+                      <Text fontSize={12} color={theme.muted}>
+                        {option.reason}
+                      </Text>
+                    )}
+                  </View>
+                  {selected ? <Icon name="checkmark" size={16} color={theme.primary} /> : null}
+                </Pressable>
+              );
+            })}
+          </GroupedSection>
+        </>
       )}
       {project.picker}
       {needsProject && picked !== undefined && (project.clone || project.projectId) ? (

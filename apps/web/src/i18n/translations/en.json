@@ -23140,5 +23140,17 @@
   "f706aecb14cff5d5": ["Input: ", ["tokens"], ", ", ["cached"], " cached"],
   "4dfea773d58f15a8": ["Input: ", ["tokens"]],
   "a9de1f058a7e1f55": ["Output: ", ["tokens"]],
-  "eaf3beb8101eccd9": "None selected"
+  "eaf3beb8101eccd9": "None selected",
+  "6882a996f86c1b0f": [["count", "plural", { "other": ["and ", ["count"], " more"] }]],
+  "519f1bad599427b9": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Also moves ", ["count"], " untracked path"],
+        "other": ["Also moves ", ["count"], " untracked paths"]
+      }
+    ]
+  ],
+  "0c094e04985bf658": "They are not in Git, so only this checkout has them. Commit, ignore or delete any that should stay here."
 }

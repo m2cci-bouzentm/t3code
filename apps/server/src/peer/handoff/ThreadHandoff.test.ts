@@ -592,14 +592,17 @@ it.live.each([
         );
         yield* fileSystem.writeFileString(path.join(laptopRepo, "notes.md"), "# findings\n");
 
-        expect(yield* a.handoff.options(threadId)).toEqual([
-          {
-            environmentId: box.environmentId,
-            label: "Box",
-            projectId: "project:box",
-            reason: null,
-          },
-        ]);
+        expect(yield* a.handoff.options(threadId)).toEqual({
+          options: [
+            {
+              environmentId: box.environmentId,
+              label: "Box",
+              projectId: "project:box",
+              reason: null,
+            },
+          ],
+          untracked: { paths: ["notes.md"], total: 1 },
+        });
         const start = a.handoff.start({ threadId, environmentId: box.environmentId });
         if (lost > 0) {
           yield* Effect.flip(start);
@@ -806,14 +809,18 @@ it.live("a thread outside git does not arrive without its files", () =>
       yield* seedThread(a, laptopFolder);
 
       // The picker offers no destination it would refuse once accepted.
-      expect(yield* a.handoff.options(threadId)).toEqual([
-        {
-          environmentId: box.environmentId,
-          label: "Box",
-          projectId: null,
-          reason: "This thread's folder is not a Git repository with a commit, so it cannot move.",
-        },
-      ]);
+      expect(yield* a.handoff.options(threadId)).toEqual({
+        options: [
+          {
+            environmentId: box.environmentId,
+            label: "Box",
+            projectId: null,
+            reason:
+              "This thread's folder is not a Git repository with a commit, so it cannot move.",
+          },
+        ],
+        untracked: { paths: [], total: 0 },
+      });
       const started = yield* Effect.result(
         a.handoff.start({
           threadId,
@@ -1300,7 +1307,7 @@ it.live(
         yield* linkTo(a.links, b, "full-access");
         yield* a.handoff.start_();
         yield* createThread(a, laptopRepo);
-        expect(yield* a.handoff.options(threadId)).toMatchObject([
+        expect((yield* a.handoff.options(threadId)).options).toMatchObject([
           { environmentId: box.environmentId, projectId: null, projectSelectionRequired: true },
         ]);
         const send = (id: string, text: string) =>

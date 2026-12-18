@@ -25090,5 +25090,19 @@
   "f706aecb14cff5d5": ["Wejście: ", ["tokens"], ", ", ["cached"], " z pamięci podręcznej"],
   "4dfea773d58f15a8": ["Wejście: ", ["tokens"]],
   "a9de1f058a7e1f55": ["Wyjście: ", ["tokens"]],
-  "eaf3beb8101eccd9": "Nic nie wybrano"
+  "eaf3beb8101eccd9": "Nic nie wybrano",
+  "6882a996f86c1b0f": [["count", "plural", { "other": ["i jeszcze ", ["count"]] }]],
+  "519f1bad599427b9": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Przenosi też ", ["count"], " nieśledzoną ścieżkę"],
+        "few": ["Przenosi też ", ["count"], " nieśledzone ścieżki"],
+        "many": ["Przenosi też ", ["count"], " nieśledzonych ścieżek"],
+        "other": ["Przenosi też ", ["count"], " nieśledzonej ścieżki"]
+      }
+    ]
+  ],
+  "0c094e04985bf658": "Nie ma ich w Git, więc ma je tylko ta kopia robocza. Zatwierdź, zignoruj lub usuń te, które mają tu zostać."
 }

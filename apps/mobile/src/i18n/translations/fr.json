@@ -14207,5 +14207,18 @@
   ],
   "c868b348e6b2f4b0": "Retirer de la file d’attente",
   "a8edc9a3b31cf829": "Retirer de la file d’attente ?",
-  "eaf3beb8101eccd9": "Aucune sélection"
+  "eaf3beb8101eccd9": "Aucune sélection",
+  "6882a996f86c1b0f": [["count", "plural", { "other": ["et ", ["count"], " de plus"] }]],
+  "519f1bad599427b9": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Déplace aussi ", ["count"], " chemin non suivi"],
+        "other": ["Déplace aussi ", ["count"], " chemins non suivis"]
+      }
+    ]
+  ],
+  "0c094e04985bf658": "Ils ne sont pas dans Git, seule cette copie de travail les a. Commitez, ignorez ou supprimez ceux qui doivent rester ici.",
+  "a3c94810b6fc5e17": "Ils ne sont pas dans Git, seule cette copie de travail les a. Commitez, ignorez ou supprimez ceux qui doivent rester ici."
 }

@@ -49,6 +49,7 @@ import { Pressable } from "../../ui/Pressable.tsx";
 import { useTheme } from "../../ui/theme.ts";
 import { LINK_ACCESS_CHOICES } from "./LinkRequestCard.tsx";
 import { Card, RequestError, RequestNote, RequestOutcome } from "./RequestCards.tsx";
+import { HandoffUntrackedNotice } from "./HandoffUntrackedNotice.tsx";
 import { useHandoffProject } from "./useHandoffProject.tsx";
 
 const TITLE = msg("Move this thread");
@@ -351,6 +352,7 @@ function PendingHandoffRequest(props: {
         </>
       ) : null}
       {project.picker}
+      {targetsData !== null && <HandoffUntrackedNotice untracked={targetsData.untracked} />}
       {needsProject && project.picker === null && project.clone === undefined ? (
         <RequestNote>
           {chosen?.reason ?? m(msg("No project is available on this machine."))}

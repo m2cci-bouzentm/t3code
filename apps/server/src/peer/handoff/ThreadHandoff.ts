@@ -12,7 +12,7 @@ import {
   type ProjectId,
   type RuntimeMode,
   type ThreadGroup,
-  type ThreadHandoffOption,
+  type ThreadHandoffOptions,
   type ThreadHandoffProjectChoice,
   type ThreadId,
   TurnItemId,
@@ -66,10 +66,13 @@ type HandoffState = OrchestrationV2ThreadHandoff["state"];
 export class ThreadHandoff extends Context.Service<
   ThreadHandoff,
   {
-    /** Where the thread can go: linked environments with a project of its repository. */
+    /**
+     * Where the thread can go: linked environments with a project of its repository. With the
+     * untracked paths the move would carry, so the user sees them before choosing.
+     */
     readonly options: (
       threadId: ThreadId,
-    ) => Effect.Effect<ReadonlyArray<ThreadHandoffOption>, ThreadHandoffError>;
+    ) => Effect.Effect<ThreadHandoffOptions, ThreadHandoffError>;
     /**
      * Shows a card in the calling agent's thread asking its user to move it. Nothing moves
      * until a client answers with `start`; `environmentId` is a suggestion the user may change.
@@ -128,6 +131,7 @@ const MAX_SUBAGENTS_CARRIED = 500;
 const MAX_SUBAGENT_REPORT_CHARS = 8_000;
 const MAX_SUBAGENT_REPORTS_CHARS = 150_000;
 const MAX_SUBAGENT_LISTING_CHARS = 190_000;
+const HANDOFF_UNTRACKED_PATHS_SHOWN = 20;
 
 /** A branch name there for a subagent's work, distinct per move and per subagent checkout. */
 const movedBranch = (handoffId: string, index: number, from: string | null) => {
@@ -858,7 +862,20 @@ const make = Effect.gen(function* () {
         ));
       // The move would refuse it once accepted, so no destination is offered.
       const notGit = cwd !== undefined && !(yield* git.canPack(cwd));
-      return yield* Effect.forEach(
+      const untracked =
+        cwd === undefined || notGit
+          ? { paths: [], total: 0 }
+          : yield* git.untracked(cwd, HANDOFF_UNTRACKED_PATHS_SHOWN).pipe(
+              Effect.mapError(
+                (cause) =>
+                  new ThreadHandoffError({
+                    reason: "failed",
+                    message: "Could not list this checkout's untracked files.",
+                    cause,
+                  }),
+              ),
+            );
+      const destinations = yield* Effect.forEach(
         listed,
         (link) =>
           Effect.gen(function* () {
@@ -896,6 +913,7 @@ const make = Effect.gen(function* () {
           }),
         { concurrency: 4 },
       );
+      return { options: destinations, untracked };
     },
   );
 

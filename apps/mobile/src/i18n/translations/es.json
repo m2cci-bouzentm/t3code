@@ -14166,5 +14166,18 @@
   ],
   "c868b348e6b2f4b0": "Quitar de la cola",
   "a8edc9a3b31cf829": "¿Quitar de la cola?",
-  "eaf3beb8101eccd9": "Ninguna opción seleccionada"
+  "eaf3beb8101eccd9": "Ninguna opción seleccionada",
+  "6882a996f86c1b0f": [["count", "plural", { "other": ["y ", ["count"], " más"] }]],
+  "519f1bad599427b9": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["También mueve ", ["count"], " ruta sin seguimiento"],
+        "other": ["También mueve ", ["count"], " rutas sin seguimiento"]
+      }
+    ]
+  ],
+  "0c094e04985bf658": "No están en Git, así que solo este checkout las tiene. Haz commit, ignora o elimina las que deban quedarse aquí.",
+  "a3c94810b6fc5e17": "No están en Git, así que solo este checkout las tiene. Haz commit, ignora o elimina las que deban quedarse aquí."
 }

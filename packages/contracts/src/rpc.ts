@@ -1047,9 +1047,22 @@ const ThreadHandoffOption = Schema.Struct({
 });
 export type ThreadHandoffOption = typeof ThreadHandoffOption.Type;
 
+/** Untracked, not ignored paths the move carries, as `git status` groups them: the first few and the count. */
+const ThreadHandoffUntracked = Schema.Struct({
+  paths: Schema.Array(Schema.String),
+  total: Schema.Number,
+});
+export type ThreadHandoffUntracked = typeof ThreadHandoffUntracked.Type;
+
+const ThreadHandoffOptions = Schema.Struct({
+  options: Schema.Array(ThreadHandoffOption),
+  untracked: ThreadHandoffUntracked,
+});
+export type ThreadHandoffOptions = typeof ThreadHandoffOptions.Type;
+
 const WsThreadHandoffOptionsRpc = Rpc.make(WS_METHODS.threadHandoffOptions, {
   payload: Schema.Struct({ threadId: ThreadId }),
-  success: Schema.Struct({ options: Schema.Array(ThreadHandoffOption) }),
+  success: ThreadHandoffOptions,
   error: Schema.Union([ThreadHandoffError, EnvironmentAuthorizationError]),
 });
 

@@ -15268,5 +15268,20 @@
   ],
   "c868b348e6b2f4b0": "Usuń z kolejki",
   "a8edc9a3b31cf829": "Usuń z kolejki?",
-  "eaf3beb8101eccd9": "Nic nie wybrano"
+  "eaf3beb8101eccd9": "Nic nie wybrano",
+  "6882a996f86c1b0f": [["count", "plural", { "other": ["i jeszcze ", ["count"]] }]],
+  "519f1bad599427b9": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Przenosi też ", ["count"], " nieśledzoną ścieżkę"],
+        "few": ["Przenosi też ", ["count"], " nieśledzone ścieżki"],
+        "many": ["Przenosi też ", ["count"], " nieśledzonych ścieżek"],
+        "other": ["Przenosi też ", ["count"], " nieśledzonej ścieżki"]
+      }
+    ]
+  ],
+  "0c094e04985bf658": "Nie ma ich w Git, więc ma je tylko ta kopia robocza. Zatwierdź, zignoruj lub usuń te, które mają tu zostać.",
+  "a3c94810b6fc5e17": "Nie ma ich w Git, więc ma je tylko ta kopia robocza. Zatwierdź, zignoruj lub usuń te, które mają tu zostać."
 }
