@@ -24,7 +24,7 @@ import { availableScratchWorkspaceRoot } from "@t3tools/client-runtime/operation
 import { useGT, useMessages } from "gt-react-native";
 
 import * as Dialog from "../../components/ui/Dialog";
-import { m } from "../../i18n/messages";
+import type { MessageResolver } from "../../i18n/messages";
 import { uuidv4 } from "../../lib/uuid";
 import { useProjects, useServerConfigs } from "../../state/entities";
 import { projectEnvironment } from "../../state/projects";
@@ -52,6 +52,7 @@ function projectCopies(input: {
   readonly thread: EnvironmentThreadShell;
   readonly projects: ReadonlyArray<EnvironmentProject>;
   readonly projectGroupingMode: SidebarProjectGroupingMode;
+  readonly messages: MessageResolver;
 }): ReadonlyArray<EnvironmentProject> {
   const { thread } = input;
   const scope = buildHomeProjectScopes(
@@ -60,7 +61,7 @@ function projectCopies(input: {
       environmentId: null,
       projectGroupingMode: input.projectGroupingMode,
     },
-    m,
+    input.messages,
   ).find((candidate) =>
     candidate.projectRefs.some(
       (ref) => ref.environmentId === thread.environmentId && ref.projectId === thread.projectId,
@@ -124,7 +125,12 @@ export function useForkToMachine(source: {
   const copies =
     thread === null
       ? []
-      : projectCopies({ thread, projects, projectGroupingMode: options.projectGroupingMode });
+      : projectCopies({
+          thread,
+          projects,
+          projectGroupingMode: options.projectGroupingMode,
+          messages,
+        });
   const machines =
     thread === null
       ? []

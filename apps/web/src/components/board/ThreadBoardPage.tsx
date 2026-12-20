@@ -8,10 +8,10 @@ import {
 import type { EnvironmentId, ThreadTicketStage } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import * as Schema from "effect/Schema";
-import { msg, useGT } from "gt-react";
+import { msg, useGT, useMessages } from "gt-react";
 
 import { useLocalStorage } from "../../hooks/useLocalStorage";
-import { m } from "../../i18n/messages";
+import type { MessageResolver } from "../../i18n/messages";
 import { useNowMinute } from "../../hooks/useNowMinute";
 import { useClientSettings } from "../../hooks/useSettings";
 import { useSidebarProjectGroups } from "../../hooks/useSidebarProjectGroups";
@@ -56,13 +56,13 @@ const BoardFiltersSchema = Schema.Struct({
   archivedOpen: Schema.Boolean,
 });
 
-function reportBoardFailure(title: string, result: BoardCommandFailure) {
+function reportBoardFailure(messages: MessageResolver, title: string, result: BoardCommandFailure) {
   const error = squashAtomCommandFailure(result);
   toastManager.add(
     stackedThreadToast({
       type: "error",
       title,
-      description: error instanceof Error ? error.message : m(msg("An error occurred.")),
+      description: error instanceof Error ? error.message : messages(msg("An error occurred.")),
     }),
   );
 }
@@ -75,6 +75,7 @@ export function ThreadBoardPage() {
   );
   const navigate = useNavigate();
   const gt = useGT();
+  const messages = useMessages();
   const nowMinute = useNowMinute();
   const liveThreads = useQuietThreadShells();
   const delegatedUnderParent = useDelegatedUnderParent();
@@ -156,6 +157,7 @@ export function ThreadBoardPage() {
       const result: BoardCommandResult = await runStep(step, thread);
       if (result._tag === "Failure") {
         reportBoardFailure(
+          messages,
           gt`Failed to move thread to ${{ column: THREAD_BOARD_COLUMN_LABELS[to] }}`,
           result,
         );
@@ -166,7 +168,7 @@ export function ThreadBoardPage() {
       const target = scopeThreadRef(assignment.thread.environmentId, assignment.thread.id);
       const result: BoardCommandResult = await reorderActiveThread(target, assignment.orderKey);
       if (result._tag === "Failure") {
-        reportBoardFailure(gt`Failed to save the order of the threads`, result);
+        reportBoardFailure(messages, gt`Failed to save the order of the threads`, result);
         return;
       }
     }
@@ -187,14 +189,15 @@ export function ThreadBoardPage() {
     if (!choice) return;
     const target = scopeThreadRef(thread.environmentId, thread.id);
     const result: BoardCommandResult = await snoozeThread(target, choice.snoozedUntil);
-    if (result._tag === "Failure") reportBoardFailure(gt`Failed to snooze thread`, result);
+    if (result._tag === "Failure")
+      reportBoardFailure(messages, gt`Failed to snooze thread`, result);
   };
 
   const deleteThread = async (thread: ThreadBoardThread) => {
     const target = scopeThreadRef(thread.environmentId, thread.id);
     const result: BoardCommandResult = await confirmAndDeleteThread(target, thread.title);
     if (result._tag === "Failure") {
-      reportBoardFailure(gt`Failed to delete thread`, result);
+      reportBoardFailure(messages, gt`Failed to delete thread`, result);
       return;
     }
     refreshArchivedThreadsForEnvironment(thread.environmentId);
@@ -227,14 +230,14 @@ export function ThreadBoardPage() {
       },
     });
     if (created._tag === "Failure") {
-      reportBoardFailure(gt`Failed to add ticket`, created);
+      reportBoardFailure(messages, gt`Failed to add ticket`, created);
       return;
     }
     const staged: BoardCommandResult = await stageThread({
       environmentId: project.environmentId,
       input: { threadId, stage },
     });
-    if (staged._tag === "Failure") reportBoardFailure(gt`Failed to add ticket`, staged);
+    if (staged._tag === "Failure") reportBoardFailure(messages, gt`Failed to add ticket`, staged);
   };
 
   const handleOpenThread = (thread: ThreadBoardThread) => {

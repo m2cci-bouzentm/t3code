@@ -51,10 +51,10 @@ import { buildHomeProjectScopes, type HomeProjectScope } from "../home/homeThrea
 import { useArchivedThreadListActions, useThreadListActions } from "../home/useThreadListActions";
 import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspaceDetail";
 import {
-  resolveThreadListV2SnoozeMenuSelection,
-  resolveThreadListV2SnoozePresets,
-  resolveThreadListV2Status,
-} from "../threads/threadListV2";
+  resolveThreadListSnoozeMenuSelection,
+  resolveThreadListSnoozePresets,
+  resolveThreadListStatus,
+} from "../threads/threadList";
 import { resolveNewThreadDefaults } from "../threads/newThreadDefaults";
 import { ThreadCard } from "../threads/ThreadCard";
 import { useThreadListNow } from "../threads/use-thread-list-now";
@@ -83,7 +83,7 @@ const MOVE_LABELS: Record<ThreadBoardColumn, string> = {
 };
 
 function boardOptions(now: string): ThreadBoardOptions {
-  return { now, status: resolveThreadListV2Status };
+  return { now, status: resolveThreadListStatus };
 }
 
 function isThreadInScope(thread: ThreadBoardThread, scope: HomeProjectScope): boolean {
@@ -269,7 +269,7 @@ export function BoardScreen() {
   };
 
   const snoozePresetsOf = (thread: ThreadBoardThread) =>
-    resolveThreadListV2SnoozePresets(
+    resolveThreadListSnoozePresets(
       {
         secondary: "snooze",
         now,
@@ -305,12 +305,15 @@ export function BoardScreen() {
       else actions.confirmDeleteThread(thread);
       return;
     }
-    const selection = resolveThreadListV2SnoozeMenuSelection({
-      event,
-      displayedPresets: snoozePresetsOf(thread),
-      now: new Date(now),
-      presets: listEnvironments.snoozePresetsByEnvironmentId.get(thread.environmentId),
-    });
+    const selection = resolveThreadListSnoozeMenuSelection(
+      {
+        event,
+        displayedPresets: snoozePresetsOf(thread),
+        now: new Date(now),
+        presets: listEnvironments.snoozePresetsByEnvironmentId.get(thread.environmentId),
+      },
+      m,
+    );
     if (selection._tag === "selected")
       void actions.snoozeThread(thread, selection.preset.snoozedUntil);
   };

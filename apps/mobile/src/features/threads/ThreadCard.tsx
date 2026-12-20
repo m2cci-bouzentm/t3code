@@ -8,23 +8,22 @@ import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
 import { cn } from "../../lib/cn";
 import { ThreadColorMark } from "./ThreadColorMark";
+import { DONE_STATUS_LABEL, STATUS_LABEL_BY_STATUS, type StatusLabel } from "./thread-list-items";
 import {
-  DONE_STATUS_LABEL,
-  STATUS_LABEL_BY_STATUS,
-  type StatusLabel,
-} from "./thread-list-v2-items";
-import {
-  resolveThreadListV2RowStatus,
+  resolveThreadListRowStatus,
   threadHasUnseenCompletion,
-  type ThreadListV2Status,
-} from "./threadListV2";
+  type ThreadListStatus,
+} from "./threadList";
 
-const STATUS_LABELS: Record<ThreadListV2Status, string | Msg | null> = {
+const STATUS_LABELS: Record<ThreadListStatus, string | Msg | null> = {
   connecting: msg({ context: "connection status" })`Connecting`,
   reconnecting: msg({ context: "connection status" })`Reconnecting`,
   offline: msg({ context: "connection status" })`Offline`,
   approval: msg("Needs approval"),
   input: msg("Needs input"),
+  action: msg({
+    context: "thread status, the agent waits until the user does something outside the thread",
+  })`Needs you`,
   request: msg("Guest request"),
   preparing: msg({ context: "thread status, its workspace is being set up" })`Setting up`,
   working: msg("Working"),
@@ -38,7 +37,7 @@ const STATUS_LABELS: Record<ThreadListV2Status, string | Msg | null> = {
 function cardStatus(
   thread: EnvironmentThreadShell,
 ): (StatusLabel & { readonly label: string | Msg }) | null {
-  const status = resolveThreadListV2RowStatus(thread);
+  const status = resolveThreadListRowStatus(thread);
   if (status === "ready" && threadHasUnseenCompletion(thread)) {
     return { ...DONE_STATUS_LABEL, label: DONE_STATUS_LABEL.label! };
   }

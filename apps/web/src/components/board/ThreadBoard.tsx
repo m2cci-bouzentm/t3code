@@ -14,7 +14,7 @@ import {
   resolveThreadListStatus,
 } from "@t3tools/client-runtime/state/thread-status";
 import { resolveThreadLastVisitedAt } from "../Sidebar.logic";
-import { resolveThreadTopStatus, TopStatusIcon } from "../sidebar/threadTopStatus";
+import { resolveThreadStatusPresentation, TopStatusIcon } from "../sidebar/SidebarThreadRow";
 import {
   projectColorsByEnvironment,
   resolveThreadColor,
@@ -248,15 +248,12 @@ function ThreadBoardCard(props: {
       ],
   );
   const lastVisitedAt = resolveThreadLastVisitedAt(thread.lastVisitedAt, localLastVisitedAt);
-  const topStatus = resolveThreadTopStatus(
-    {
-      status: resolveThreadListRowStatus({ ...thread, lastVisitedAt }),
-      goalActive: thread.goal?.status === "active",
-      isWoke: false,
-      isUnread: hasUnseenCompletion({ ...thread, lastVisitedAt }),
-    },
-    gt,
-  );
+  const topStatus = resolveThreadStatusPresentation(gt, {
+    status: resolveThreadListRowStatus({ ...thread, lastVisitedAt }),
+    goal: thread.goal?.status === "active",
+    woke: false,
+    unread: hasUnseenCompletion({ ...thread, lastVisitedAt }),
+  });
   const threadColor = resolveThreadColor(thread, {
     projectColors: projectColorsByEnvironment(serverConfigs),
     threadColors: threadColorsByEnvironment(serverConfigs),

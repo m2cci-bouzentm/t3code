@@ -5,10 +5,9 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import type { ModelSelection, ScopedThreadRef } from "@t3tools/contracts";
-import { useGT } from "gt-react-native";
+import { useGT, useMessages } from "gt-react-native";
 
 import * as Dialog from "../../components/ui/Dialog";
-import { m } from "../../i18n/messages";
 import { threadEnvironment } from "../../state/threads";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { waitForThreadShell } from "./threadForkNavigation";
@@ -20,6 +19,7 @@ import { useOpenLinkedThread } from "./useOpenLinkedThread";
  */
 export function useStartSubagent() {
   const gt = useGT();
+  const messages = useMessages();
   const delegateTask = useAtomCommand(threadEnvironment.delegateTask, { reportFailure: false });
   const openLinkedThread = useOpenLinkedThread();
 
@@ -37,7 +37,7 @@ export function useStartSubagent() {
       const error = squashAtomCommandFailure(result);
       Dialog.alert(
         gt`Subagent not started`,
-        errorDisplayMessage(error, m) ?? gt`Could not start the subagent.`,
+        errorDisplayMessage(error, messages) ?? gt`Could not start the subagent.`,
       );
       return false;
     }
