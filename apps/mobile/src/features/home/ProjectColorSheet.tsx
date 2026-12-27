@@ -3,7 +3,7 @@ import {
   projectColorsByEnvironment,
   resolveProjectRefsColor,
 } from "@t3tools/client-runtime/state/project-colors";
-import { ProjectIconColor } from "@t3tools/contracts";
+import { ProjectIconColor } from "@t3tools/contracts/project";
 import { useGT } from "gt-react-native";
 import { Modal, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

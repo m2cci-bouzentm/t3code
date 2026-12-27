@@ -3,7 +3,7 @@ import {
   resolveThreadColor,
   threadColorsByEnvironment,
 } from "@t3tools/client-runtime/state/project-colors";
-import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { View } from "react-native";
 
 import { cn } from "../../lib/cn";

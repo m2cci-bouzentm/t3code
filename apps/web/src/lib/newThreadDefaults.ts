@@ -3,7 +3,8 @@ import type {
   EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/shell";
 import { forkModelSelection } from "@t3tools/client-runtime/state/thread-imported-history";
-import type { ModelSelection, RuntimeMode } from "@t3tools/contracts";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 
 import { appAtomRegistry } from "~/rpc/atomRegistry";

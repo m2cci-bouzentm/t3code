@@ -1,4 +1,4 @@
-import type { ThreadHandoffUntracked } from "@t3tools/contracts";
+import type { ThreadHandoffUntracked } from "@t3tools/contracts/rpc";
 import { FileWarningIcon } from "lucide-react";
 import { part, plural, T, useGT } from "gt-react";
 

@@ -1,4 +1,4 @@
-import type { ThreadHandoffUntracked } from "@t3tools/contracts";
+import type { ThreadHandoffUntracked } from "@t3tools/contracts/rpc";
 import { msg, part, plural } from "gt-i18n";
 import { Text, View } from "nitro-ui-renderer";
 

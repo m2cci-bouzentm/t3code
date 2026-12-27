@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { msg, useGT, useMessages } from "gt-react-native";
 
 import { ListChoiceRow } from "../../components/ui/ListChoiceRow";

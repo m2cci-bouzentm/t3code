@@ -1,4 +1,4 @@
-import type { ThreadHandoffUntracked } from "@t3tools/contracts";
+import type { ThreadHandoffUntracked } from "@t3tools/contracts/rpc";
 import { part, plural, T, useGT } from "gt-react-native";
 import { View } from "react-native";
 

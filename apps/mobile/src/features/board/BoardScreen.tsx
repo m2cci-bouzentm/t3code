@@ -1,3 +1,8 @@
+import {
+  resolveThreadListSnoozeMenuSelection,
+  resolveThreadListSnoozePresets,
+} from "@t3tools/client-runtime/state/thread-list";
+import { resolveThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import {
   groupThreadsByBoardColumn,
@@ -12,12 +17,9 @@ import {
   type ThreadBoardThread,
 } from "@t3tools/client-runtime/state/thread-board";
 import { canSnooze } from "@t3tools/client-runtime/state/thread-settled";
-import {
-  DEFAULT_PROVIDER_INTERACTION_MODE,
-  ThreadId,
-  type EnvironmentId,
-  type ThreadTicketStage,
-} from "@t3tools/contracts";
+import { ThreadId, type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ThreadTicketStage } from "@t3tools/contracts/orchestrationV2";
+import { DEFAULT_PROVIDER_INTERACTION_MODE } from "@t3tools/contracts/providerPolicy";
 import { useAtomValue } from "@effect/atom-react";
 import type { MenuAction } from "@react-native-menu/menu";
 import { msg, useGT, useMessages, type Msg } from "gt-react-native";
@@ -50,11 +52,7 @@ import { useHomeListOptions } from "../home/home-list-options";
 import { buildHomeProjectScopes, type HomeProjectScope } from "../home/homeThreadList";
 import { useArchivedThreadListActions, useThreadListActions } from "../home/useThreadListActions";
 import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspaceDetail";
-import {
-  resolveThreadListSnoozeMenuSelection,
-  resolveThreadListSnoozePresets,
-  resolveThreadListStatus,
-} from "../threads/threadList";
+
 import { resolveNewThreadDefaults } from "../threads/newThreadDefaults";
 import { ThreadCard } from "../threads/ThreadCard";
 import { useThreadListNow } from "../threads/use-thread-list-now";
@@ -305,15 +303,13 @@ export function BoardScreen() {
       else actions.confirmDeleteThread(thread);
       return;
     }
-    const selection = resolveThreadListSnoozeMenuSelection(
-      {
-        event,
-        displayedPresets: snoozePresetsOf(thread),
-        now: new Date(now),
-        presets: listEnvironments.snoozePresetsByEnvironmentId.get(thread.environmentId),
-      },
-      m,
-    );
+    const selection = resolveThreadListSnoozeMenuSelection({
+      event,
+      displayedPresets: snoozePresetsOf(thread),
+      now: new Date(now),
+      presets: listEnvironments.snoozePresetsByEnvironmentId.get(thread.environmentId),
+      resolve: m,
+    });
     if (selection._tag === "selected")
       void actions.snoozeThread(thread, selection.preset.snoozedUntil);
   };

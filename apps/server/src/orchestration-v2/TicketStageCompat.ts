@@ -8,16 +8,19 @@ import {
   CLIENT_CAPABILITIES_HEADER,
   CLIENT_CAPABILITIES_QUERY_PARAM,
   THREAD_TICKET_STAGES_CAPABILITY,
-  ThreadTicketStage,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/environment";
+import { ThreadTicketStage } from "@t3tools/contracts/orchestrationV2";
 import {
   SOCKET_FRAME_PARTS_QUERY_PARAM,
   splitLargeSocketFrames,
 } from "@t3tools/shared/socketFrameParts";
 import * as Arr from "effect/Array";
 import * as Effect from "effect/Effect";
-import { identity } from "effect/Function";
-import { HttpBody, HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
+import * as Function from "effect/Function";
+import * as HttpBody from "effect/http/HttpBody";
+import * as HttpRouter from "effect/http/HttpRouter";
+import * as HttpServerRequest from "effect/http/HttpServerRequest";
+import * as HttpServerResponse from "effect/http/HttpServerResponse";
 import * as Socket from "effect/socket/Socket";
 
 import { withSocketHeartbeat } from "../socketHeartbeat.ts";
@@ -66,7 +69,7 @@ export function serveSocketClientWithoutTicketStages<A, E, R>(
 ): Effect.Effect<A, E, R> {
   const frameSocket = url.searchParams.has(SOCKET_FRAME_PARTS_QUERY_PARAM)
     ? splitLargeSocketFrames
-    : identity<Socket.Socket>;
+    : Function.identity<Socket.Socket>;
   const upgrade = Effect.map(request.upgrade, (socket) =>
     withSocketHeartbeat(hideTicketStagesOnSocket(frameSocket(socket))),
   );

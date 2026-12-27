@@ -1,3 +1,8 @@
+import { threadHasUnseenCompletion } from "@t3tools/client-runtime/state/thread-list";
+import {
+  resolveThreadListRowStatus,
+  type ThreadListStatus,
+} from "@t3tools/client-runtime/state/thread-status";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { effectiveSnoozed } from "@t3tools/client-runtime/state/thread-settled";
 import { msg, useMessages, type Msg } from "gt-react-native";
@@ -9,11 +14,6 @@ import { AppText as Text } from "../../components/ui/AppText";
 import { cn } from "../../lib/cn";
 import { ThreadColorMark } from "./ThreadColorMark";
 import { DONE_STATUS_LABEL, STATUS_LABEL_BY_STATUS, type StatusLabel } from "./thread-list-items";
-import {
-  resolveThreadListRowStatus,
-  threadHasUnseenCompletion,
-  type ThreadListStatus,
-} from "./threadList";
 
 const STATUS_LABELS: Record<ThreadListStatus, string | Msg | null> = {
   connecting: msg({ context: "connection status" })`Connecting`,

@@ -1,12 +1,10 @@
-import {
-  MessageId,
-  TurnItemId,
-  type OrchestrationV2ConversationMessage,
-  type OrchestrationV2DomainEvent,
-  type OrchestrationV2TurnItem,
-  type OrchestrationV2TurnItemStatus,
-  type ThreadId,
-} from "@t3tools/contracts";
+import { MessageId, TurnItemId, type ThreadId } from "@t3tools/contracts/baseSchemas";
+import type {
+  OrchestrationV2ConversationMessage,
+  OrchestrationV2DomainEvent,
+  OrchestrationV2TurnItem,
+  OrchestrationV2TurnItemStatus,
+} from "@t3tools/contracts/orchestrationV2";
 
 type ImportedHistoryEvent = Omit<
   Extract<OrchestrationV2DomainEvent, { readonly type: "message.updated" | "turn-item.updated" }>,

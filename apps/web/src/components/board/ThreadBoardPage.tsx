@@ -5,7 +5,8 @@ import {
   squashAtomCommandFailure,
   type AtomCommandResult,
 } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId, ThreadTicketStage } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ThreadTicketStage } from "@t3tools/contracts/orchestrationV2";
 import { useNavigate } from "@tanstack/react-router";
 import * as Schema from "effect/Schema";
 import { msg, useGT, useMessages } from "gt-react";

@@ -3,7 +3,7 @@ import {
   projectColorsByEnvironment,
   resolveProjectRefsColor,
 } from "@t3tools/client-runtime/state/project-colors";
-import type { ProjectIconColor } from "@t3tools/contracts";
+import type { ProjectIconColor } from "@t3tools/contracts/project";
 import { T, useGT, useMessages } from "gt-react";
 
 import { cn } from "~/lib/utils";

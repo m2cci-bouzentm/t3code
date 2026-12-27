@@ -6,7 +6,8 @@ import {
   threadColorsByEnvironment,
   type ThreadColorsByEnvironment,
 } from "@t3tools/client-runtime/state/project-colors";
-import type { ProjectIconColor, ThreadColor, ThreadColorStyle } from "@t3tools/contracts";
+import type { ProjectIconColor } from "@t3tools/contracts/project";
+import type { ThreadColor, ThreadColorStyle } from "@t3tools/contracts/settings";
 import { T, useGT, useMessages } from "gt-react";
 import { useState } from "react";
 

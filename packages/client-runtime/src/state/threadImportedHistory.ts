@@ -1,11 +1,10 @@
-import {
-  isProviderAvailable,
-  type ModelSelection,
-  type OrchestrationV2ThreadTranscript,
-  type OrchestrationV2TurnItem,
-  type RunId,
-  type ServerProvider,
-} from "@t3tools/contracts";
+import type { RunId } from "@t3tools/contracts/baseSchemas";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type {
+  OrchestrationV2ThreadTranscript,
+  OrchestrationV2TurnItem,
+} from "@t3tools/contracts/orchestrationV2";
+import { isProviderAvailable, type ServerProvider } from "@t3tools/contracts/server";
 
 /** The thread as it was when the run ended: the rows after that run are left out. */
 export function threadTranscriptThroughRun(

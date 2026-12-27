@@ -1,12 +1,7 @@
-import type {
-  EnvironmentId,
-  ProjectIconColor,
-  ProjectId,
-  ScopedProjectRef,
-  ServerSettingsPatch,
-  ThreadColor,
-  ThreadId,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedProjectRef } from "@t3tools/contracts/environment";
+import type { ProjectIconColor } from "@t3tools/contracts/project";
+import type { ServerSettingsPatch, ThreadColor } from "@t3tools/contracts/settings";
 
 /** The project colors each environment's settings hold, by environment. */
 export type ProjectColorsByEnvironment = ReadonlyMap<

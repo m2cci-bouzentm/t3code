@@ -1,4 +1,4 @@
-import { ThreadId, type CommandId } from "@t3tools/contracts";
+import { ThreadId, type CommandId } from "@t3tools/contracts/baseSchemas";
 
 /** The start of every delegated task's thread id. */
 export const DELEGATED_TASK_THREAD_PREFIX = "thread:delegated-task:";

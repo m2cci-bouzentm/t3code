@@ -1,12 +1,12 @@
 import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { canSnooze } from "@t3tools/client-runtime/state/thread-settled";
-import type { ThreadTicketStage } from "@t3tools/contracts";
+import type { ThreadTicketStage } from "@t3tools/contracts/orchestrationV2";
 import { AlarmClockIcon, ChevronRightIcon, ClockIcon, EllipsisIcon, PlusIcon } from "lucide-react";
 import { Fragment, useState, type DragEvent, type FormEvent } from "react";
 
 import { cn } from "../../lib/utils";
 import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
-import { formatRelativeTimeLabel } from "../../timestampFormat";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { ProjectFavicon } from "../ProjectFavicon";
 import {
   hasUnseenCompletion,
@@ -20,7 +20,7 @@ import {
   resolveThreadColor,
   threadColorsByEnvironment,
 } from "@t3tools/client-runtime/state/project-colors";
-import { T, useGT, Var } from "gt-react";
+import { T, useGT, useMessages, Var } from "gt-react";
 import { projectColorBarClassName, threadColorCardClassName } from "../../projectIconColors";
 import { useServerConfigs } from "../../state/entities";
 import { useUiStateStore } from "../../uiStateStore";
@@ -240,6 +240,7 @@ function ThreadBoardCard(props: {
 }) {
   const { thread, column, project } = props;
   const gt = useGT();
+  const messages = useMessages();
   const serverConfigs = useServerConfigs();
   const localLastVisitedAt = useUiStateStore(
     (state) =>
@@ -365,7 +366,9 @@ function ThreadBoardCard(props: {
             </T>
           </span>
         ) : (
-          <span className="ms-auto shrink-0">{formatRelativeTimeLabel(thread.updatedAt)}</span>
+          <span className="ms-auto shrink-0">
+            {formatRelativeTimeLabel(thread.updatedAt, messages)}
+          </span>
         )}
       </div>
     </div>

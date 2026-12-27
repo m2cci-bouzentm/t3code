@@ -13,13 +13,9 @@ import type {
   EnvironmentProject,
   EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/shell";
-import {
-  ThreadId,
-  type EnvironmentId,
-  type RunId,
-  type ServerConfig,
-  type SidebarProjectGroupingMode,
-} from "@t3tools/contracts";
+import { ThreadId, type EnvironmentId, type RunId } from "@t3tools/contracts/baseSchemas";
+import type { ServerConfig } from "@t3tools/contracts/server";
+import type { SidebarProjectGroupingMode } from "@t3tools/contracts/settings";
 import { availableScratchWorkspaceRoot } from "@t3tools/client-runtime/operations/projects";
 import { useGT, useMessages } from "gt-react-native";
 
