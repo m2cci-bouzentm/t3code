@@ -42,7 +42,6 @@ import {
   interruptThreadTurn,
   forkSideChat,
   forkThreadFromRun,
-  delegateTask,
   markThreadUnread,
   mergeThreadBack,
   promoteQueuedRun,
@@ -311,7 +310,6 @@ export function createThreadEnvironmentAtoms<R, E>(
     stopSession: threadCommand("stop-session", stopThreadSession),
     forkFromRun: threadCommand("fork-from-run", forkThreadFromRun, (input) => input.sourceThreadId),
     forkSideChat: threadCommand("fork-side-chat", forkSideChat, (input) => input.sourceThreadId),
-    delegateTask: threadCommand("delegate-task", delegateTask, (input) => input.parentThreadId),
     mergeBack: createEnvironmentCommand(runtime, {
       label: "environment-data:commands:thread:merge-back",
       execute: mergeThreadBack,

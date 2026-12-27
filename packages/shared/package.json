@@ -221,8 +221,7 @@
     "./threadFindBlockTags": "./src/threadFindBlockTags.ts",
     "./assistantInsights": "./src/assistantInsights.ts",
     "./hostRequest": "./src/hostRequest.ts",
-    "./turnFoldReplies": "./src/turnFoldReplies.ts",
-    "./delegatedTaskThread": "./src/delegatedTaskThread.ts"
+    "./turnFoldReplies": "./src/turnFoldReplies.ts"
   },
   "dependencies": {
     "@noble/curves": "catalog:",

@@ -272,7 +272,7 @@ import {
 import { appendComposerDraftText, composerDraftsAtom } from "./use-composer-drafts";
 import { makeThreadRequestsResolvedAnnouncer } from "@t3tools/client-runtime/state/thread-requests";
 
-const NO_SIDE_CHATS = { startSideChat: async () => false, startSubagent: async () => false };
+const NO_SIDE_CHATS = { startSideChat: async () => false };
 
 beforeEach(() => {
   state.queuedEdit = null;
@@ -443,10 +443,7 @@ describe("mobile task permissions", () => {
       runtimeMode: "approval-required",
     };
     const startSideChat = vi.fn(async () => true);
-    const composer = useThreadComposerState({
-      startSideChat,
-      startSubagent: NO_SIDE_CHATS.startSubagent,
-    });
+    const composer = useThreadComposerState({ startSideChat });
     expect(composer.sideChatUnavailableReason).toBeNull();
     expect(await composer.onSendMessage()).toBeNull();
     expect(startSideChat).toHaveBeenCalledExactlyOnceWith(
@@ -482,12 +479,7 @@ describe("mobile task permissions", () => {
       ],
       context: { version: 1, records: [imageRecord] },
     };
-    expect(
-      await useThreadComposerState({
-        startSideChat,
-        startSubagent: NO_SIDE_CHATS.startSubagent,
-      }).onSendMessage(),
-    ).toBeNull();
+    expect(await useThreadComposerState({ startSideChat }).onSendMessage()).toBeNull();
     expect(startSideChat).toHaveBeenCalledExactlyOnceWith(
       { environmentId: "secondary", threadId: "thread" },
       expect.objectContaining({
@@ -513,10 +505,7 @@ describe("mobile task permissions", () => {
     const shot = { id: "shot", fileUri: "file:///shot.png" } as DraftComposerImageAttachment;
     const sent = { ...state.draft, attachments: [shot] };
     state.draft = sent;
-    const restoring = useThreadComposerState({
-      startSideChat,
-      startSubagent: NO_SIDE_CHATS.startSubagent,
-    });
+    const restoring = useThreadComposerState({ startSideChat });
     const restoreOrder: string[] = [];
     state.mergeDraft.mockImplementationOnce(async (_key, content) => {
       state.draft = { ...sent, text: "new text" };
@@ -538,12 +527,7 @@ describe("mobile task permissions", () => {
       providers: [{ instanceId: "codex", driver: "codex", enabled: false }],
     } as unknown as ServerConfig;
     state.draft = { ...state.draft, attachments: [] };
-    expect(
-      await useThreadComposerState({
-        startSideChat,
-        startSubagent: NO_SIDE_CHATS.startSubagent,
-      }).onSendMessage(),
-    ).toBeNull();
+    expect(await useThreadComposerState({ startSideChat }).onSendMessage()).toBeNull();
     expect(startSideChat).not.toHaveBeenCalled();
     expect(Alert.alert).toHaveBeenCalledOnce();
   });

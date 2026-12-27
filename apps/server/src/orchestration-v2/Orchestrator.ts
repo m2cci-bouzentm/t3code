@@ -1275,12 +1275,6 @@ function legacyPullRequestLink(
 const DELEGATED_RESULT_INLINE_BYTES = 16_000;
 const QUEUED_TURN_STEER_WINDOW_MS = 5 * 60_000;
 
-// The parent reads this wake as its own delegation unless told the user started the task.
-function delegatedTaskStarter(task: OrchestrationV2Subagent | undefined): string {
-  if (task?.createdBy !== "user") return "";
-  return ` (started by the user from the Sub agent button, not by you; the user's task: ${JSON.stringify(task.prompt)})`;
-}
-
 function delegatedCompletionWakeDetail(
   taskIds: ReadonlyArray<string>,
   tasks: ReadonlyArray<OrchestrationV2Subagent>,
@@ -1295,7 +1289,7 @@ function delegatedCompletionWakeDetail(
       const label =
         task === undefined
           ? `Delegated task ${taskId} reached a terminal state`
-          : `Delegated task ${title ? `"${title}" ` : ""}[${task.status}]${thread} (…${taskId.slice(-4)})${delegatedTaskStarter(task)}`;
+          : `Delegated task ${title ? `"${title}" ` : ""}[${task.status}]${thread} (…${taskId.slice(-4)})`;
       if (task?.result != null) {
         const detail = `${label}:\n${task.result}`;
         const bytes = Buffer.byteLength(detail);
@@ -12185,11 +12179,9 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       const parentRun = parentProjection.runs.find(
         (candidate) => candidate.id === command.parentRunId,
       );
-      // A user may attach a subagent to a finished run; an agent only to its own live run.
       if (
         parentRun === undefined ||
-        (command.createdBy !== "user" &&
-          !(isActiveRun(parentRun) || (yield* backgroundSubagentOutlivesRun(parentRun))))
+        !(isActiveRun(parentRun) || (yield* backgroundSubagentOutlivesRun(parentRun)))
       ) {
         return yield* new OrchestratorDispatchError({
           commandId: command.commandId,
@@ -12197,10 +12189,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           cause: `Parent run ${command.parentRunId} is not active.`,
         });
       }
-      if (
-        isActiveRun(parentRun) &&
-        (yield* stopReachedRun(command, command.parentThreadId, parentRun.id))
-      ) {
+      if (yield* stopReachedRun(command, command.parentThreadId, parentRun.id)) {
         return yield* new OrchestratorDispatchError({
           commandId: command.commandId,
           commandType: command.type,
@@ -12218,7 +12207,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         return yield* new OrchestratorDispatchError({
           commandId: command.commandId,
           commandType: command.type,
-          cause: `Parent node ${command.parentNodeId} is not part of run ${parentRun.id}.`,
+          cause: `Parent node ${command.parentNodeId} is not part of active run ${parentRun.id}.`,
         });
       }
 

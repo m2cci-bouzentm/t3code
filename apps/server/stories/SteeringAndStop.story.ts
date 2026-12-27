@@ -646,45 +646,6 @@ describe("Spec: Thread Stop & Held Queues", () => {
     );
   });
 
-  it.effect("lets the user delegate from a completed or stopped run, never an agent", () => {
-    const completed = Thread.ref("user-delegates-after-completed");
-    const completedChild = Thread.ref("user-delegates-after-completed-child");
-    const stopped = Thread.ref("user-delegates-after-stop");
-    const stoppedChild = Thread.ref("user-delegates-after-stop-child");
-    return story(
-      Story.runningTurn(completed, "parent work"),
-      Story.emit(Provider.turnCompleted(completed)),
-      Story.runs(completed, ["completed"]),
-      Story.when(Thread.delegate(completed, "agent task after completion")),
-      Story.rejected("OrchestratorDispatchError", /Parent run .* is not active/),
-      Story.when(
-        Thread.delegate(completed, "user task after completion", {
-          as: completedChild,
-          createdBy: "user",
-        }),
-      ),
-      Story.turnStarts(completedChild, /user task after completion/),
-      Story.projection(completedChild, (p) => {
-        assert.equal(p.thread.lineage?.relationshipToParent, "subagent");
-        assert.equal(p.thread.lineage?.parentThreadId, completed);
-      }),
-
-      Story.runningTurn(stopped, "parent work"),
-      Story.when(Thread.stop(stopped)),
-      Story.turnInterrupts(stopped),
-      Story.when(Thread.delegate(stopped, "agent task after stop")),
-      Story.rejected("OrchestratorDispatchError", /Parent run .* is not active/),
-      Story.when(
-        Thread.delegate(stopped, "user task after stop", { as: stoppedChild, createdBy: "user" }),
-      ),
-      Story.turnStarts(stoppedChild, /user task after stop/),
-      Story.projection(stoppedChild, (p) => {
-        assert.equal(p.thread.lineage?.relationshipToParent, "subagent");
-        assert.equal(p.thread.lineage?.parentThreadId, stopped);
-      }),
-    );
-  });
-
   it.effect.each(["new turn", "steering restart"] as const)(
     "[#65727] Stop interrupts earlier background work during a %s",
     (start) => {

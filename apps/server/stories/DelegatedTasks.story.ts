@@ -123,33 +123,6 @@ describe("Spec: Delegated Completion Delivery", () => {
     },
   );
 
-  it.effect("tells the parent that a completed task was started by the user", () => {
-    const parent = Thread.ref("user-task-parent");
-    const child = Thread.ref("user-task-child");
-    return story(
-      Story.runningTurn(parent, "parent work"),
-      Story.when(
-        Thread.delegate(parent, "Inspect the logs.", {
-          as: child,
-          completionWake: "always",
-          createdBy: "user",
-        }),
-      ),
-      Story.turnStarts(child, /Inspect the logs/),
-      Story.emit(Provider.turnCompleted(parent)),
-
-      Story.emit(Provider.assistantMessage(child, "LOGS_CLEAN")),
-      Story.emit(Provider.turnCompleted(child)),
-
-      Story.turnStarts(
-        parent,
-        /started by the user from the Sub agent button, not by you; the user's task: "Inspect the logs\."[\s\S]*LOGS_CLEAN/,
-      ),
-      Story.emit(Provider.turnCompleted(parent)),
-      Story.runs(parent, ["completed", "completed"]),
-    );
-  });
-
   it.effect(
     "batches sibling completions into one queued wake, rewrites on partial ack, and cancels once all are acked",
     () => {

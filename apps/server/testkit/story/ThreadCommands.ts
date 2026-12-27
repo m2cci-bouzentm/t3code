@@ -527,11 +527,9 @@ export const Thread = {
       readonly as?: ThreadId;
       readonly remoteChild?: OrchestrationV2RemoteTaskChild;
       readonly completionWake?: "always" | "settled_only";
-      readonly createdBy?: "agent" | "user";
     } = {},
   ): CommandBuilder => {
     const alias = options.as;
-    const createdBy = options.createdBy ?? "agent";
     return {
       _tag: "CommandBuilder",
       label: `delegated_task.request (${clip(task, 28)})`,
@@ -565,8 +563,8 @@ export const Thread = {
           type: "delegated_task.request" as const,
           runtimeMode: "full-access" as const,
           interactionMode: "default" as const,
-          createdBy,
-          creationSource: createdBy === "user" ? ("web" as const) : ("mcp" as const),
+          createdBy: "agent" as const,
+          creationSource: "mcp" as const,
         };
       }),
       ...(alias === undefined
